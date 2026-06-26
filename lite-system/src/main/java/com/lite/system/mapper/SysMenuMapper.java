@@ -12,9 +12,14 @@ import java.util.List;
 public interface SysMenuMapper extends BaseMapper<SysMenu> {
 
     /**
-     * 根据用户ID查询该用户拥有的菜单权限标识（后续阶段补充 XML）
+     * 根据用户ID查询该用户拥有的权限标识字符串集合
      */
     List<String> selectPermsByUserId(@Param("userId") Long userId);
+
+    /**
+     * 根据用户ID查询该用户拥有的权限标识（菜单+按钮，用于 @PreAuthorize）
+     */
+    List<String> selectMenuPermsByUserId(@Param("userId") Long userId);
 
     /**
      * 根据用户ID查询菜单树（后续阶段补充 XML，用于动态路由生成）

@@ -1,6 +1,6 @@
 package com.lite.common.core.domain;
 
-import lombok.AllArgsConstructor;
+import com.lite.common.enums.ResultCode;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,16 +14,10 @@ import java.io.Serializable;
  */
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class R<T> implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
-
-    /** 成功状态码 */
-    public static final int SUCCESS = 200;
-    /** 失败状态码 */
-    public static final int ERROR = 500;
 
     /** 状态码 */
     private int code;
@@ -32,30 +26,56 @@ public class R<T> implements Serializable {
     /** 响应数据 */
     private T data;
 
+    private R(ResultCode resultCode, T data) {
+        this.code = resultCode.code();
+        this.msg = resultCode.msg();
+        this.data = data;
+    }
+
+    private R(ResultCode resultCode, String msg, T data) {
+        this.code = resultCode.code();
+        this.msg = msg;
+        this.data = data;
+    }
+
+    private R(int code, String msg, T data) {
+        this.code = code;
+        this.msg = msg;
+        this.data = data;
+    }
+
     // ==================== 成功响应 ====================
 
     public static <T> R<T> ok() {
-        return new R<>(SUCCESS, "操作成功", null);
+        return new R<>(ResultCode.SUCCESS, null);
     }
 
     public static <T> R<T> ok(T data) {
-        return new R<>(SUCCESS, "操作成功", data);
+        return new R<>(ResultCode.SUCCESS, data);
     }
 
     public static <T> R<T> ok(String msg, T data) {
-        return new R<>(SUCCESS, msg, data);
+        return new R<>(ResultCode.SUCCESS, msg, data);
     }
 
     // ==================== 失败响应 ====================
 
+    /** 使用预定义 ResultCode */
+    public static <T> R<T> fail(ResultCode resultCode) {
+        return new R<>(resultCode, null);
+    }
+
+    /** 默认失败 */
     public static <T> R<T> fail() {
-        return new R<>(ERROR, "操作失败", null);
+        return new R<>(ResultCode.FAIL, null);
     }
 
+    /** 自定义失败消息（code 默认 500） */
     public static <T> R<T> fail(String msg) {
-        return new R<>(ERROR, msg, null);
+        return new R<>(ResultCode.FAIL.code(), msg, null);
     }
 
+    /** 自定义 code + 消息（用于 ServiceException 等动态场景） */
     public static <T> R<T> fail(int code, String msg) {
         return new R<>(code, msg, null);
     }

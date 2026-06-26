@@ -4,6 +4,7 @@ import cn.hutool.crypto.digest.BCrypt;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -37,6 +38,6 @@ class DataSourceTest {
     }
     @Test
     void code() {
-        System.out.println(BCrypt.hashpw("admin123"));
+        System.out.println(new BCryptPasswordEncoder().matches("admin123","$2a$10$3l.ETrdOxqYsZrgtkyIp.Oq.YnIsYRkbDYQCpRsSB68CRQNp4Khsi"));
     }
 }

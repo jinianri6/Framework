@@ -1,6 +1,7 @@
 package com.lite.common.exception.handler;
 
 import com.lite.common.core.domain.R;
+import com.lite.common.enums.ResultCode;
 import com.lite.common.exception.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -31,7 +32,7 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .findFirst()
-                .orElse("参数校验失败");
+                .orElse(ResultCode.BAD_REQUEST.msg());
         log.warn("参数校验失败：{}", message);
         return R.fail(message);
     }
@@ -51,13 +52,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         log.error("运行时异常：{}", request.getRequestURI(), e);
-        return R.fail("系统异常，请联系管理员");
+        return R.fail(ResultCode.ERROR);
     }
 
     /** 兜底异常 */
     @ExceptionHandler(Exception.class)
     public R<Void> handleException(Exception e, HttpServletRequest request) {
         log.error("未捕获异常：{}", request.getRequestURI(), e);
-        return R.fail("系统异常，请联系管理员");
+        return R.fail(ResultCode.ERROR);
     }
 }

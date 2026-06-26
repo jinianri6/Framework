@@ -1,6 +1,6 @@
 package com.lite.common.core.domain;
 
-import lombok.AllArgsConstructor;
+import com.lite.common.enums.ResultCode;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -15,7 +15,6 @@ import java.util.List;
  */
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class TableDataInfo<T> implements Serializable {
 
     @Serial
@@ -30,13 +29,14 @@ public class TableDataInfo<T> implements Serializable {
     /** 列表数据 */
     private List<T> rows;
 
-    /**
-     * 构建分页响应
-     *
-     * @param rows  当前页数据列表
-     * @param total 总记录数
-     */
+    private TableDataInfo(List<T> rows, long total) {
+        this.code = ResultCode.QUERY_SUCCESS.code();
+        this.msg = ResultCode.QUERY_SUCCESS.msg();
+        this.rows = rows;
+        this.total = total;
+    }
+
     public static <T> TableDataInfo<T> success(List<T> rows, long total) {
-        return new TableDataInfo<>(R.SUCCESS, "查询成功", total, rows);
+        return new TableDataInfo<>(rows, total);
     }
 }

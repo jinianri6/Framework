@@ -29,4 +29,6 @@ public class SysDictType extends BaseEntity {
 
     @NotBlank(message = "字典类型不能为空")
     private String dictType;
+
+    private String status;
 }

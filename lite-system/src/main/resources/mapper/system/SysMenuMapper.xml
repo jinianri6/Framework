@@ -24,10 +24,7 @@
         <result property="remark"     column="remark"/>
     </resultMap>
 
-    <!--
-      selectPermsByUserId: 查询用户拥有的按钮权限标识
-      后续阶段补充：配合动态权限校验，只查询 type='F' 且 status='0' 的菜单
-    -->
+    <!-- selectPermsByUserId: 查询用户拥有的权限标识（用于放入 LoginUser.permissions） -->
     <select id="selectPermsByUserId" resultType="string">
         SELECT DISTINCT m.perms FROM sys_menu m
         INNER JOIN sys_role_menu rm ON m.menu_id = rm.menu_id
@@ -38,10 +35,18 @@
           AND m.perms != ''
     </select>
 
-    <!--
-      selectMenuTreeByUserId: 查询用户拥有的菜单树（仅目录+菜单，不含按钮）
-      后续阶段补充：递归构建菜单树，children 通过 Java 层组装
-    -->
+    <!-- selectMenuPermsByUserId: 同上，别名方法 -->
+    <select id="selectMenuPermsByUserId" resultType="string">
+        SELECT DISTINCT m.perms FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON m.menu_id = rm.menu_id
+        INNER JOIN sys_user_role ur ON rm.role_id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND m.status = '0'
+          AND m.perms IS NOT NULL
+          AND m.perms != ''
+    </select>
+
+    <!-- selectMenuTreeByUserId: 查询用户拥有的菜单树（仅目录+菜单） -->
     <select id="selectMenuTreeByUserId" resultMap="SysMenuResult">
         SELECT DISTINCT m.* FROM sys_menu m
         INNER JOIN sys_role_menu rm ON m.menu_id = rm.menu_id

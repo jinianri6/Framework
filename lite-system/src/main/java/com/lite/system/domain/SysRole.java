@@ -37,6 +37,8 @@ public class SysRole extends BaseEntity {
 
     private String dataScope;
 
+    private String status;
+
     @TableLogic
     private String delFlag;
 

@@ -35,4 +35,6 @@ public class SysDictData extends BaseEntity {
     private String listClass;
 
     private String isDefault;
+
+    private String status;
 }

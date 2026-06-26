@@ -49,6 +49,8 @@ public class SysUser extends BaseEntity {
     @Size(min = 6, max = 100, message = "密码长度6-100个字符")
     private String password;
 
+    private String status;
+
     @TableLogic
     private String delFlag;
 

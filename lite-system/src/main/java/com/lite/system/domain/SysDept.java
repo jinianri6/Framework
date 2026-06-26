@@ -42,6 +42,8 @@ public class SysDept extends BaseEntity {
 
     private String email;
 
+    private String status;
+
     @TableLogic
     private String delFlag;
 

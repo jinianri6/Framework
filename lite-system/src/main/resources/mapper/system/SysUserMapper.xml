@@ -21,27 +21,17 @@
         <result property="remark"     column="remark"/>
     </resultMap>
 
-    <!--
-      selectUserWithRolesById: 根据用户ID查询用户及其角色
-      后续阶段补充：LEFT JOIN sys_user_role ur ON u.user_id = ur.user_id
-                    LEFT JOIN sys_role r ON ur.role_id = r.role_id
-    -->
+    <!-- selectUserByUserName: 根据用户名查询用户 -->
+    <select id="selectUserByUserName" parameterType="string" resultMap="SysUserResult">
+        SELECT * FROM sys_user WHERE user_name = #{userName} AND del_flag = '0'
+    </select>
+
+    <!-- selectUserWithRolesById: 根据用户ID查询用户（含角色关联预留） -->
     <select id="selectUserWithRolesById" parameterType="long" resultMap="SysUserResult">
         SELECT * FROM sys_user WHERE user_id = #{userId} AND del_flag = '0'
     </select>
 
-    <!--
-      selectUserWithRolesByUserName: 根据用户名查询用户及其角色
-      后续阶段补充角色关联查询
-    -->
-    <select id="selectUserWithRolesByUserName" parameterType="string" resultMap="SysUserResult">
-        SELECT * FROM sys_user WHERE user_name = #{userName} AND del_flag = '0'
-    </select>
-
-    <!--
-      selectUserList: 分页查询用户列表（含部门名称）
-      后续阶段补充：LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
-    -->
+    <!-- selectUserList: 分页查询用户列表 -->
     <select id="selectUserList" parameterType="com.lite.system.domain.SysUser" resultMap="SysUserResult">
         SELECT * FROM sys_user WHERE del_flag = '0'
         <if test="userName != null and userName != ''">
