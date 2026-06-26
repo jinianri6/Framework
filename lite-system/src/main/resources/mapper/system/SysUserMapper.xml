@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lite.system.mapper.SysUserMapper">
+
+    <resultMap type="com.lite.system.domain.SysUser" id="SysUserResult">
+        <id     property="userId"     column="user_id"/>
+        <result property="deptId"     column="dept_id"/>
+        <result property="userName"   column="user_name"/>
+        <result property="nickName"   column="nick_name"/>
+        <result property="email"      column="email"/>
+        <result property="phonenumber" column="phonenumber"/>
+        <result property="sex"        column="sex"/>
+        <result property="avatar"     column="avatar"/>
+        <result property="password"   column="password"/>
+        <result property="status"     column="status"/>
+        <result property="delFlag"    column="del_flag"/>
+        <result property="createBy"   column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy"   column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark"     column="remark"/>
+    </resultMap>
+
+    <!--
+      selectUserWithRolesById: 根据用户ID查询用户及其角色
+      后续阶段补充：LEFT JOIN sys_user_role ur ON u.user_id = ur.user_id
+                    LEFT JOIN sys_role r ON ur.role_id = r.role_id
+    -->
+    <select id="selectUserWithRolesById" parameterType="long" resultMap="SysUserResult">
+        SELECT * FROM sys_user WHERE user_id = #{userId} AND del_flag = '0'
+    </select>
+
+    <!--
+      selectUserWithRolesByUserName: 根据用户名查询用户及其角色
+      后续阶段补充角色关联查询
+    -->
+    <select id="selectUserWithRolesByUserName" parameterType="string" resultMap="SysUserResult">
+        SELECT * FROM sys_user WHERE user_name = #{userName} AND del_flag = '0'
+    </select>
+
+    <!--
+      selectUserList: 分页查询用户列表（含部门名称）
+      后续阶段补充：LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+    -->
+    <select id="selectUserList" parameterType="com.lite.system.domain.SysUser" resultMap="SysUserResult">
+        SELECT * FROM sys_user WHERE del_flag = '0'
+        <if test="userName != null and userName != ''">
+            AND user_name LIKE CONCAT('%', #{userName}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="deptId != null">
+            AND dept_id = #{deptId}
+        </if>
+        ORDER BY user_id
+    </select>
+
+</mapper>
