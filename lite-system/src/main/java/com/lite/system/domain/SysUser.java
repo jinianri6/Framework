@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -46,9 +47,10 @@ public class SysUser extends BaseEntity {
     private String avatar;
 
     @NotBlank(message = "密码不能为空")
-    @Size(min = 6, max = 100, message = "密码长度6-100个字符")
+    @Size(min = 6, max = 18, message = "密码长度6-30个字符")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
-
+    
     private String status;
 
     @TableLogic
@@ -60,11 +62,11 @@ public class SysUser extends BaseEntity {
     @TableField(exist = false)
     private List<SysRole> roles;
 
-    /** 角色ID字符串（逗号分隔，用于前端表单） */
+    /** 角色ID数组（用于前端表单传递） */
     @TableField(exist = false)
-    private String roleIds;
+    private Long[] roleIds;
 
-    /** 岗位ID字符串 */
+    /** 部门名称（JOIN 查询用） */
     @TableField(exist = false)
-    private String postIds;
+    private String deptName;
 }

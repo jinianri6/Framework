@@ -50,6 +50,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         Set<String> perms = new HashSet<>(menuMapper.selectMenuPermsByUserId(user.getUserId()));
 
+        // 超级管理员（userId=1）拥有所有权限
+        if (user.getUserId() == 1L) {
+            perms.add("*:*:*");
+        }
+
         LoginUser loginUser = new LoginUser();
         loginUser.setUser(user);
         loginUser.setPermissions(perms);

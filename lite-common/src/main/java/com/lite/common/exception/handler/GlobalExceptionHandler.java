@@ -6,6 +6,7 @@ import com.lite.common.exception.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,6 +25,13 @@ public class GlobalExceptionHandler {
     public R<Void> handleServiceException(ServiceException e) {
         log.warn("业务异常：code={}, msg={}", e.getCode(), e.getMessage());
         return R.fail(e.getCode(), e.getMessage());
+    }
+
+    /** 权限不足（@PreAuthorize 抛出） */
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public R<Void> handleAuthorizationDenied(AuthorizationDeniedException e) {
+        log.warn("权限不足：{}", e.getMessage());
+        return R.fail(ResultCode.FORBIDDEN);
     }
 
     /** 参数校验失败（@Validated / @Valid 触发） */

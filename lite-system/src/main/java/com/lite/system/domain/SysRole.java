@@ -48,7 +48,7 @@ public class SysRole extends BaseEntity {
     @TableField(exist = false)
     private List<SysMenu> menus;
 
-    /** 菜单ID字符串（逗号分隔，用于前端表单） */
+    /** 菜单ID数组（用于前端表单传递） */
     @TableField(exist = false)
-    private String menuIds;
+    private Long[] menuIds;
 }
