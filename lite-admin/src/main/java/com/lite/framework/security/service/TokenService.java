@@ -1,7 +1,7 @@
 package com.lite.framework.security.service;
 
 import cn.hutool.core.util.StrUtil;
-import com.lite.common.utils.JwtUtils;
+import com.lite.framework.utils.JwtUtils;
 import com.lite.framework.web.domain.LoginUser;
 import com.lite.system.domain.SysUser;
 import com.lite.system.mapper.SysMenuMapper;

@@ -1,4 +1,4 @@
-package com.lite.common.utils;
+package com.lite.framework.utils;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

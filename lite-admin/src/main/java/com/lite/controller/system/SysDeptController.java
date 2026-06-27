@@ -4,9 +4,8 @@ import com.lite.common.core.domain.R;
 import com.lite.system.domain.SysDept;
 import com.lite.system.service.ISysDeptService;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -23,13 +22,42 @@ public class SysDeptController {
         this.deptService = deptService;
     }
 
-    /**
-     * 获取部门树（用于用户管理左侧部门树展示）
-     */
+    /** 部门树 */
     @GetMapping("/tree")
     @PreAuthorize("@ss.hasPermi('system:dept:list')")
     public R<List<SysDept>> tree() {
         List<SysDept> depts = deptService.selectDeptList(new SysDept());
         return R.ok(deptService.buildDeptTree(depts));
+    }
+
+    /** 部门详情 */
+    @GetMapping("/{deptId}")
+    @PreAuthorize("@ss.hasPermi('system:dept:query')")
+    public R<SysDept> getInfo(@PathVariable Long deptId) {
+        return R.ok(deptService.selectDeptById(deptId));
+    }
+
+    /** 新增部门 */
+    @PostMapping
+    @PreAuthorize("@ss.hasPermi('system:dept:add')")
+    public R<Void> add(@Validated @RequestBody SysDept dept) {
+        deptService.insertDept(dept);
+        return R.ok();
+    }
+
+    /** 修改部门 */
+    @PutMapping
+    @PreAuthorize("@ss.hasPermi('system:dept:edit')")
+    public R<Void> edit(@Validated @RequestBody SysDept dept) {
+        deptService.updateDept(dept);
+        return R.ok();
+    }
+
+    /** 删除部门 */
+    @DeleteMapping("/{deptId}")
+    @PreAuthorize("@ss.hasPermi('system:dept:remove')")
+    public R<Void> remove(@PathVariable Long deptId) {
+        deptService.deleteDeptById(deptId);
+        return R.ok();
     }
 }
