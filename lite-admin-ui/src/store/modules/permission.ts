@@ -56,11 +56,14 @@ export const usePermissionStore = defineStore('permission', () => {
     const menuList = res.data
     const dynamicRoutes: RouteRecordRaw[] = []
 
+    if (!menuList || menuList.length === 0) {
+      console.warn('getRouters 返回空——请检查 sys_menu 表是否有种子数据')
+    }
+
     for (const menu of menuList) {
       if (menu.hidden) continue
       const route = toRouteRecord(menu)
       if (route) {
-        // 一级路由挂到 Layout 下
         dynamicRoutes.push({
           path: route.path,
           component: Layout,
@@ -75,8 +78,18 @@ export const usePermissionStore = defineStore('permission', () => {
     }
 
     dynamicRoutes.forEach((r) => router.addRoute(r))
-    addRoutes.value = dynamicRoutes
-    routes.value = constantRoutes.concat(dynamicRoutes)
+
+    const dashboardRoute = {
+      path: '/dashboard',
+      name: 'Dashboard',
+      component: Layout,
+      meta: { title: '首页', icon: 'Odometer' },
+    } as unknown as RouteRecordRaw
+    router.addRoute(dashboardRoute)
+    addRoutes.value = [dashboardRoute, ...dynamicRoutes]
+    routes.value = constantRoutes.concat(addRoutes.value)
+
+    console.log('动态路由已加载：', dynamicRoutes.map(r => r.path))
   }
 
   function resetRoutes() {

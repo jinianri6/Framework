@@ -1,7 +1,7 @@
 <template>
   <aside class="sidebar" :class="{ collapsed: !isOpen }">
     <!-- ambient ember glow -->
-    <div class="side-glow"></div>
+    <div class="side-glow top"></div>
 
     <div class="sidebar-brand" @click="$router.push('/')">
       <span class="brand-mark">L</span>
@@ -85,11 +85,24 @@ const activeMenu = computed(() => route.path)
   &.collapsed { width: $hideSideBarWidth; }
 }
 
-/* ember glow bleeding from top */
+/* ember glow — breathing aura */
 .side-glow {
-  position: absolute; top: -40%; left: -20%; width: 140%; height: 60%;
-  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(234,88,12,0.22) 0%, transparent 70%);
+  position: absolute; left: -20%; width: 140%; height: 50%;
   pointer-events: none;
+  animation: glow-breathe 3.2s ease-in-out infinite alternate;
+}
+
+.side-glow.top {
+  top: 0%;
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(234,88,12,0.32) 0%, transparent 70%);
+  animation-delay: -2.5s;
+}
+
+
+
+@keyframes glow-breathe {
+  0%,100% { opacity: 0.4; }
+  50%     { opacity: 1; }
 }
 
 /* === Brand === */
@@ -111,6 +124,7 @@ const activeMenu = computed(() => route.path)
   background: linear-gradient(135deg, $color-amber, $color-primary);
   border-radius: 10px;
   box-shadow: 0 6px 18px rgba(234,88,12,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
+  animation: mark-breathe 3s ease-in-out infinite;
 }
 
 .brand-text {
@@ -184,6 +198,10 @@ const activeMenu = computed(() => route.path)
 @keyframes pulse {
   0%,100% { box-shadow: 0 0 10px #34d399, 0 0 0 4px rgba(52,211,153,0.12); }
   50%     { box-shadow: 0 0 14px #34d399, 0 0 0 7px rgba(52,211,153,0.05); }
+}
+@keyframes mark-breathe {
+  0%,100% { box-shadow: 0 6px 18px rgba(234,88,12,0.30), inset 0 1px 0 rgba(255,255,255,0.25); }
+  50%     { box-shadow: 0 14px 38px rgba(234,88,12,0.70), inset 0 1px 0 rgba(255,255,255,0.45); }
 }
 .foot-text { display: flex; flex-direction: column; gap: 1px; }
 .foot-title { font-size: 12.5px; font-weight: 600; color: $color-dark-text; }

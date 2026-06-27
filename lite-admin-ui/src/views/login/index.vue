@@ -84,12 +84,16 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock, ArrowRight, InfoFilled } from '@element-plus/icons-vue'
+import { getToken, setToken, removeToken } from '@/utils/auth'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
+import Cookies from 'js-cookie'
+
+const REMEMBER_KEY = 'lite-remember'
 
 const router = useRouter()
 const route = useRoute()
@@ -97,12 +101,29 @@ const userStore = useUserStore()
 
 const formRef = ref<FormInstance>()
 const loading = ref(false)
-const remember = ref(true)
-const form = reactive({ username: 'admin', password: 'admin123' })
+const remember = ref(false)
+const form = reactive({ username: '', password: '' })
 const rules: FormRules = {
   username: [{ required: true, message: '请填写用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请填写密码', trigger: 'blur' }],
 }
+
+// 初始化：若已登录直接跳转，否则检查记住密码
+onMounted(() => {
+  if (getToken()) {
+    router.replace('/')
+    return
+  }
+  const saved = Cookies.get(REMEMBER_KEY)
+  if (saved) {
+    try {
+      const decoded = JSON.parse(atob(saved))
+      form.username = decoded.u || ''
+      form.password = decoded.p || ''
+      remember.value = true
+    } catch { Cookies.remove(REMEMBER_KEY) }
+  }
+})
 
 async function handleLogin() {
   const valid = await formRef.value?.validate().catch(() => false)
@@ -110,6 +131,12 @@ async function handleLogin() {
   loading.value = true
   try {
     await userStore.login(form.username, form.password)
+    // 记住密码
+    if (remember.value) {
+      Cookies.set(REMEMBER_KEY, btoa(JSON.stringify({ u: form.username, p: form.password })), { expires: 30 })
+    } else {
+      Cookies.remove(REMEMBER_KEY)
+    }
     ElMessage.success('登录成功')
     router.push((route.query.redirect as string) || '/')
   } catch { /* handled */ }
@@ -138,29 +165,35 @@ async function handleLogin() {
 .aurora {
   position: absolute; border-radius: 50%;
   filter: blur(90px); pointer-events: none;
-  animation: drift 18s ease-in-out infinite alternate;
+  animation: drift 18s ease-in-out infinite alternate,
+             breathe-soft 4s ease-in-out infinite alternate;
 }
 .aurora-1 {
   width: 520px; height: 520px;
   background: radial-gradient(circle, rgba(234,88,12,0.42) 0%, transparent 65%);
   top: -120px; right: -100px;
+  animation-delay: 0s, 0s;
 }
 .aurora-2 {
   width: 420px; height: 420px;
   background: radial-gradient(circle, rgba(245,158,11,0.26) 0%, transparent 65%);
   bottom: -80px; left: -60px;
-  animation-delay: -6s;
+  animation-delay: -6s, -2s;
 }
 .aurora-3 {
   width: 360px; height: 360px;
   background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 65%);
   top: 40%; left: 35%;
-  animation-delay: -11s;
+  animation-delay: -11s, -4s;
 }
 @keyframes drift {
   0%   { transform: translate(0,0) scale(1); }
   50%  { transform: translate(-28px,20px) scale(1.08); }
   100% { transform: translate(22px,-16px) scale(0.94); }
+}
+@keyframes breathe-soft {
+  0%,100% { opacity: 0.55; }
+  50%     { opacity: 1; }
 }
 
 /* fine grid texture */
@@ -191,6 +224,7 @@ async function handleLogin() {
   background: linear-gradient(135deg, $color-amber, $color-primary);
   border-radius: 11px;
   box-shadow: 0 8px 24px rgba(234,88,12,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+  animation: mark-breathe 3s ease-in-out infinite;
   span {
     font-family: $font-display; font-weight: 800; font-size: 19px;
     color: #fff; letter-spacing: -0.5px;
@@ -256,6 +290,14 @@ async function handleLogin() {
 @keyframes fade-down {
   from { opacity: 0; transform: translateY(-14px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes mark-breathe {
+  0%,100% { box-shadow: 0 8px 24px rgba(234,88,12,0.35), inset 0 1px 0 rgba(255,255,255,0.3); }
+  50%     { box-shadow: 0 16px 44px rgba(234,88,12,0.75), inset 0 1px 0 rgba(255,255,255,0.45); }
+}
+@keyframes btn-breathe {
+  0%,100% { box-shadow: 0 8px 24px rgba(234,88,12,0.24); }
+  50%     { box-shadow: 0 14px 40px rgba(234,88,12,0.58); }
 }
 
 /* ============================================================
@@ -348,6 +390,7 @@ async function handleLogin() {
   border: none; border-radius: $glass-radius-sm; cursor: pointer;
   position: relative; overflow: hidden;
   box-shadow: 0 8px 24px rgba(234,88,12,0.32);
+  animation: btn-breathe 3s ease-in-out infinite;
   transition: all $transition-smooth;
 
   &::before {

@@ -39,6 +39,21 @@ const staticRoutes: RouteRecordRaw[] = [
     path: '/:pathMatch(.*)*',
     redirect: '/404',
   },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: Layout,
+    meta: { title: '个人中心', hidden: true },
+    redirect: '/profile/index',
+    children: [
+      {
+        path: 'index',
+        name: 'ProfileIndex',
+        component: () => import('@/views/system/user/profile/index.vue'),
+        meta: { title: '个人中心', icon: 'user' },
+      },
+    ],
+  },
 ]
 
 const router = createRouter({

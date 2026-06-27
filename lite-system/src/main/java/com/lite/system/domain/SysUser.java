@@ -46,8 +46,7 @@ public class SysUser extends BaseEntity {
 
     private String avatar;
 
-    @NotBlank(message = "密码不能为空")
-    @Size(min = 6, max = 18, message = "密码长度6-30个字符")
+    @Size(min = 6, max = 18, message = "密码长度6-18个字符")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     

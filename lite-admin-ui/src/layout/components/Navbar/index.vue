@@ -30,17 +30,22 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { FullScreen, ArrowDown, User, SwitchButton, Search } from '@element-plus/icons-vue'
 import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import Hamburger from '@/components/Hamburger/index.vue'
 import Breadcrumb from '@/components/Breadcrumb/index.vue'
 
+const router = useRouter()
 const appStore = useAppStore()
 const userStore = useUserStore()
 
 function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }
-async function onCmd(cmd: string) { if (cmd === 'logout') { await userStore.logout(); window.location.href = '/login' } }
+async function onCmd(cmd: string) {
+  if (cmd === 'profile') { router.push('/profile') }
+  if (cmd === 'logout') { await userStore.logout(); window.location.href = '/login' }
+}
 </script>
 
 <style scoped lang="scss">

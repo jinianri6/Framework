@@ -67,15 +67,13 @@ public class SysUserServiceImpl implements ISysUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUser user) {
-        if (user.getUserId() == 1L) {
-            throw new ServiceException("不允许操作超级管理员");
-        }
-        // 密码不在这里处理，单独的 resetPwd
         user.setPassword(null);
         userMapper.updateById(user);
-        // 先删旧关联，再插新关联
-        userRoleMapper.deleteByUserId(user.getUserId());
-        insertUserRole(user);
+        // 仅当传了 roleIds 时才更新角色关联（个人中心保存等场景不传角色）
+        if (user.getRoleIds() != null) {
+            userRoleMapper.deleteByUserId(user.getUserId());
+            insertUserRole(user);
+        }
     }
 
     @Override
@@ -92,9 +90,6 @@ public class SysUserServiceImpl implements ISysUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resetPwd(SysUser user) {
-        if (user.getUserId() == 1L) {
-            throw new ServiceException("不允许通过此接口重置超级管理员密码");
-        }
         SysUser updateUser = new SysUser();
         updateUser.setUserId(user.getUserId());
         updateUser.setPassword(BCrypt.hashpw(user.getPassword()));
