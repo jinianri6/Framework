@@ -1,28 +1,53 @@
 <template>
   <div class="login-page">
-    <!-- Left: Brand panel -->
-    <div class="login-left">
-      <div class="left-inner">
-        <span class="brand-mark">LA</span>
-        <h1>LiteAdmin</h1>
-        <p class="brand-desc">轻量化后台管理系统</p>
-        <div class="feature-list">
-          <span>RBAC 权限模型</span>
-          <span>动态路由菜单</span>
-          <span>操作审计日志</span>
-          <span>数据字典管理</span>
+    <!-- Left: Obsidian brand panel -->
+    <aside class="brand-panel">
+      <!-- decorative aurora layers -->
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+      <div class="aurora aurora-3"></div>
+      <div class="grid-overlay"></div>
+
+      <div class="brand-content">
+        <header class="brand-top">
+          <div class="brand-mark">
+            <span>L</span>
+          </div>
+          <span class="brand-name">LiteAdmin</span>
+        </header>
+
+        <div class="brand-hero">
+          <p class="kicker">EMBER CONSOLE · v1.0</p>
+          <h1 class="hero-title">
+            轻量<br /><em>而锋利</em>的<br />后台工程。
+          </h1>
+          <p class="hero-sub">
+            为团队打造的极简权限中台 —— RBAC 动态路由、JWT 无状态鉴权、AOP 操作审计，开箱即用。
+          </p>
+
+          <ul class="feature-row">
+            <li><span class="dot"></span>动态菜单</li>
+            <li><span class="dot"></span>权限模型</li>
+            <li><span class="dot"></span>审计日志</li>
+            <li><span class="dot"></span>字典驱动</li>
+          </ul>
         </div>
+
+        <footer class="brand-foot">
+          <span>© 2026 LiteAdmin</span>
+          <span class="sep">·</span>
+          <span>Crafted with Spring Boot & Vue 3</span>
+        </footer>
       </div>
-      <!-- floating orbs on left side only -->
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-    </div>
+    </aside>
 
     <!-- Right: Form panel -->
-    <div class="login-right">
-      <div class="form-card">
-        <h2>欢迎回来</h2>
-        <p class="form-sub">登录您的管理账户</p>
+    <main class="form-panel">
+      <div class="form-wrap">
+        <div class="form-head">
+          <h2>欢迎回来</h2>
+          <p>登录您的管理账户以继续</p>
+        </div>
 
         <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent>
           <div class="field">
@@ -34,15 +59,27 @@
             <el-input v-model="form.password" type="password" placeholder="密码" size="large"
               show-password @keyup.enter="handleLogin" />
           </div>
+
+          <div class="field-row">
+            <label class="remember">
+              <input type="checkbox" v-model="remember" />
+              <span>记住我</span>
+            </label>
+            <a class="forgot" href="javascript:;">忘记密码？</a>
+          </div>
+
           <button class="btn-login" :class="{ loading }" :disabled="loading" @click="handleLogin">
-            <span v-if="!loading">登 录</span>
+            <span v-if="!loading" class="btn-label">登 录<el-icon class="btn-arr"><ArrowRight /></el-icon></span>
             <span v-else class="dots"><i></i><i></i><i></i></span>
           </button>
         </el-form>
 
-        <p class="hint">默认账户：admin / admin123</p>
+        <div class="hint-card">
+          <el-icon><InfoFilled /></el-icon>
+          <span>默认账户 <b>admin</b> / <b>admin123</b></span>
+        </div>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -50,7 +87,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock } from '@element-plus/icons-vue'
+import { User, Lock, ArrowRight, InfoFilled } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
 
@@ -60,6 +97,7 @@ const userStore = useUserStore()
 
 const formRef = ref<FormInstance>()
 const loading = ref(false)
+const remember = ref(true)
 const form = reactive({ username: 'admin', password: 'admin123' })
 const rules: FormRules = {
   username: [{ required: true, message: '请填写用户名', trigger: 'blur' }],
@@ -82,112 +120,174 @@ async function handleLogin() {
 <style scoped lang="scss">
 @use '@/styles/variables.scss' as *;
 
-.login-page {
-  display: flex; min-height: 100vh;
-}
+.login-page { display: flex; min-height: 100vh; }
 
-/* ===== Left: Brand ===== */
-.login-left {
-  flex: 0 0 46%;
+/* ============================================================
+   Left — Obsidian brand panel
+   ============================================================ */
+.brand-panel {
+  flex: 0 0 52%;
   position: relative;
-  background: linear-gradient(160deg, #f5ede0 0%, #faf4e8 40%, #fefaf4 100%);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; flex-direction: column;
+  background: $obsidian-900;
   overflow: hidden;
+  color: $color-dark-text;
 }
 
-.left-inner {
-  position: relative; z-index: 1; text-align: center;
+/* aurora glow layers */
+.aurora {
+  position: absolute; border-radius: 50%;
+  filter: blur(90px); pointer-events: none;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.aurora-1 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(234,88,12,0.42) 0%, transparent 65%);
+  top: -120px; right: -100px;
+}
+.aurora-2 {
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, rgba(245,158,11,0.26) 0%, transparent 65%);
+  bottom: -80px; left: -60px;
+  animation-delay: -6s;
+}
+.aurora-3 {
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 65%);
+  top: 40%; left: 35%;
+  animation-delay: -11s;
+}
+@keyframes drift {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(-28px,20px) scale(1.08); }
+  100% { transform: translate(22px,-16px) scale(0.94); }
 }
 
+/* fine grid texture */
+.grid-overlay {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,240,210,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,240,210,0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 80%);
+  pointer-events: none;
+}
+
+.brand-content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; justify-content: space-between;
+  height: 100%; padding: 44px 56px;
+}
+
+.brand-top {
+  display: flex; align-items: center; gap: 12px;
+  animation: fade-down 0.7s $ease-out both;
+}
 .brand-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 52px; height: 52px; margin-bottom: 16px;
-  font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
-  color: #fff;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, $color-amber, $color-primary);
-  border-radius: 14px;
-  box-shadow: 0 6px 24px rgba(199, 98, 62, 0.25);
-}
-
-.login-left h1 {
-  font-size: 30px; font-weight: 650; color: $color-text;
-  letter-spacing: 1px; margin-bottom: 8px;
-}
-
-.brand-desc {
-  font-size: 14px; color: $color-text-muted; letter-spacing: 2px;
-  margin-bottom: 32px;
-}
-
-.feature-list {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  max-width: 280px; margin: 0 auto;
-
+  border-radius: 11px;
+  box-shadow: 0 8px 24px rgba(234,88,12,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
   span {
-    padding: 8px 0;
-    font-size: 13px; color: $color-text-secondary;
-    border-bottom: 1px solid rgba(190, 170, 140, 0.18);
+    font-family: $font-display; font-weight: 800; font-size: 19px;
+    color: #fff; letter-spacing: -0.5px;
+  }
+}
+.brand-name {
+  font-family: $font-display; font-weight: 600; font-size: 18px;
+  letter-spacing: 0.2px; color: $color-dark-text;
+}
+
+.brand-hero { max-width: 440px; }
+.kicker {
+  font-family: $font-mono; font-size: 11px; font-weight: 500;
+  letter-spacing: 2.5px; color: $color-amber;
+  margin-bottom: 22px;
+  animation: fade-up 0.7s 0.1s $ease-out both;
+}
+.hero-title {
+  font-family: $font-display;
+  font-size: 52px; font-weight: 700; line-height: 1.06;
+  letter-spacing: -1.5px; color: $color-dark-text;
+  margin-bottom: 22px;
+  animation: fade-up 0.7s 0.2s $ease-out both;
+
+  em {
+    font-style: normal;
+    background: linear-gradient(120deg, $color-amber 0%, $color-primary-soft 50%, $color-primary 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.hero-sub {
+  font-size: 14.5px; line-height: 1.75;
+  color: $color-dark-text-soft;
+  max-width: 400px; margin-bottom: 30px;
+  animation: fade-up 0.7s 0.3s $ease-out both;
+}
+.feature-row {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 10px 22px;
+  animation: fade-up 0.7s 0.4s $ease-out both;
+  li {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13px; color: $color-dark-text-soft;
+    .dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: $color-primary-soft;
+      box-shadow: 0 0 8px $color-primary;
+    }
   }
 }
 
-/* === Orbs === */
-.orb {
-  position: absolute; border-radius: 50%; filter: blur(80px);
-  pointer-events: none;
-  animation: orb-drift 14s ease-in-out infinite alternate;
-}
-.orb-1 {
-  width: 340px; height: 340px;
-  background: radial-gradient(circle, rgba(232,146,59,0.14) 0%, transparent 70%);
-  top: -40px; right: -60px;
-}
-.orb-2 {
-  width: 260px; height: 260px;
-  background: radial-gradient(circle, rgba(199,98,62,0.10) 0%, transparent 70%);
-  bottom: -60px; left: -40px;
-  animation-delay: -5s;
+.brand-foot {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: $color-dark-text-mute;
+  animation: fade-up 0.7s 0.5s $ease-out both;
+  .sep { opacity: 0.5; }
 }
 
-@keyframes orb-drift {
-  0%   { transform: translate(0,0) scale(1); }
-  50%  { transform: translate(-20px,14px) scale(1.06); }
-  100% { transform: translate(14px,-10px) scale(0.95); }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== Right: Form ===== */
-.login-right {
-  flex: 0 0 54%;
+/* ============================================================
+   Right — Form panel
+   ============================================================ */
+.form-panel {
+  flex: 1;
   display: flex; align-items: center; justify-content: center;
   background: $color-bg-deep;
+  position: relative;
 }
 
-.form-card {
-  width: 380px; padding: 48px 40px;
-  background: rgba(255,255,255,0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(200,180,150,0.2);
-  border-radius: 18px;
-  box-shadow:
-    0 4px 24px rgba(120,90,50,0.06),
-    inset 0 1px 0 rgba(255,255,255,0.5);
-  animation: float-up 0.5s $transition-spring both;
+.form-wrap {
+  width: 380px;
+  animation: form-in 0.6s 0.15s $ease-out both;
+}
+@keyframes form-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes float-up {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+.form-head {
+  margin-bottom: 32px;
+  h2 {
+    font-family: $font-display;
+    font-size: 30px; font-weight: 700; letter-spacing: -0.6px;
+    color: $color-text; margin-bottom: 6px;
+  }
+  p { font-size: 14px; color: $color-text-muted; }
 }
 
-.form-card h2 {
-  font-size: 22px; font-weight: 600; color: $color-text; margin-bottom: 4px;
-}
-
-.form-sub {
-  font-size: 13px; color: $color-text-muted; margin-bottom: 28px;
-}
-
-/* === Fields === */
+/* fields */
 .field {
   position: relative; margin-bottom: 16px;
 
@@ -196,51 +296,80 @@ async function handleLogin() {
     z-index: 1; color: $color-text-muted; font-size: 17px;
     transition: color $transition-fast;
   }
-
   &:focus-within .field-icon { color: $color-primary; }
 
   :deep(.el-input__wrapper) {
-    padding-left: 38px; height: 44px;
-    background: rgba(255,252,248,0.65) !important;
-    border: 1px solid rgba(190,165,135,0.3) !important;
-    border-radius: 10px !important;
-    transition: all $transition-smooth;
+    padding-left: 40px; height: 48px;
+    background: $color-bg-elevated !important;
+    border: 1px solid #e7e5e4 !important;
+    border-radius: $glass-radius-sm !important;
+    transition: all $transition-fast;
 
-    &:hover {
-      background: rgba(255,252,248,0.85) !important;
-      border-color: rgba(190,165,135,0.5) !important;
-    }
+    &:hover { border-color: #d6d3d1 !important; }
     &.is-focus {
       border-color: $color-primary !important;
-      box-shadow: 0 0 0 3px rgba(199,98,62,0.1) !important;
+      box-shadow: 0 0 0 4px rgba(234,88,12,0.10) !important;
     }
   }
 }
 
-/* === Button === */
+.field-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 4px 0 22px;
+}
+.remember {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 13px; color: $color-text-secondary; cursor: pointer;
+  input {
+    appearance: none; width: 15px; height: 15px;
+    border: 1.5px solid #d6d3d1; border-radius: 4px;
+    cursor: pointer; transition: all $transition-fast;
+    position: relative;
+    &:checked { background: $color-primary; border-color: $color-primary; }
+    &:checked::after {
+      content: ''; position: absolute; left: 4px; top: 1px;
+      width: 4px; height: 8px; border: solid #fff;
+      border-width: 0 2px 2px 0; transform: rotate(45deg);
+    }
+  }
+}
+.forgot {
+  font-size: 13px; color: $color-primary; text-decoration: none;
+  transition: opacity $transition-fast;
+  &:hover { opacity: 0.7; }
+}
+
+/* button */
 .btn-login {
-  width: 100%; height: 44px; margin-top: 10px;
-  font-size: 15px; font-weight: 600; letter-spacing: 3px;
+  width: 100%; height: 48px;
+  font-size: 15px; font-weight: 600; letter-spacing: 2px;
   color: #fff;
-  background: linear-gradient(135deg, $color-amber, $color-primary);
-  border: none; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-deep 100%);
+  border: none; border-radius: $glass-radius-sm; cursor: pointer;
   position: relative; overflow: hidden;
+  box-shadow: 0 8px 24px rgba(234,88,12,0.32);
   transition: all $transition-smooth;
 
   &::before {
     content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, transparent 35%, rgba(255,255,255,0.2) 55%, transparent 75%);
-    transform: translateX(-100%); transition: transform 0.6s;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%);
+    transform: translateX(-100%); transition: transform 0.7s;
   }
 
   &:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 24px rgba(199,98,62,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(234,88,12,0.42);
     &::before { transform: translateX(100%); }
   }
-
-  &:disabled { opacity: 0.65; cursor: not-allowed; }
+  &:active:not(:disabled) { transform: translateY(0); }
+  &:disabled { opacity: 0.7; cursor: not-allowed; }
 }
+
+.btn-label {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-arr { font-size: 15px; transition: transform $transition-fast; }
+.btn-login:hover:not(:disabled) .btn-arr { transform: translateX(3px); }
 
 .dots {
   display: flex; gap: 5px; justify-content: center;
@@ -249,17 +378,27 @@ async function handleLogin() {
       &:nth-child(2) { animation-delay: 0.15s; }
       &:nth-child(3) { animation-delay: 0.3s; } }
 }
-
 @keyframes dot-pop {
   0%,80%,100% { transform: scale(0.5); opacity: 0.4; }
   40% { transform: scale(1); opacity: 1; }
 }
 
-.hint { margin-top: 20px; text-align: center; font-size: 12px; color: $color-text-muted; }
+/* hint */
+.hint-card {
+  margin-top: 24px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px;
+  background: rgba(234,88,12,0.06);
+  border: 1px solid rgba(234,88,12,0.14);
+  border-radius: $glass-radius-sm;
+  font-size: 12.5px; color: $color-text-secondary;
+  .el-icon { color: $color-primary; font-size: 15px; }
+  b { color: $color-text; font-weight: 600; }
+}
 
-@media (max-width: 768px) {
-  .login-left { display: none; }
-  .login-right { flex: 1; }
-  .form-card { width: 92%; padding: 32px 24px; }
+@media (max-width: 900px) {
+  .brand-panel { display: none; }
+  .form-panel { flex: 1; }
+  .form-wrap { width: 90%; max-width: 380px; }
 }
 </style>

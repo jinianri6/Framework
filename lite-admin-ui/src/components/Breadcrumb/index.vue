@@ -1,5 +1,5 @@
 <template>
-  <el-breadcrumb separator="·">
+  <el-breadcrumb separator="/">
     <transition-group name="bc">
       <el-breadcrumb-item v-for="i in items" :key="i.path">
         <el-icon v-if="i.meta?.icon" class="bc-i"><component :is="i.meta.icon" /></el-icon>
@@ -19,9 +19,9 @@ const items = computed(() => route.matched.filter(i => i.meta?.title))
 <style scoped lang="scss">
 @use '@/styles/variables.scss' as *;
 :deep(.el-breadcrumb) {
-  font-size: 13px;
+  font-size: 13.5px; font-weight: 500;
   .el-breadcrumb__inner { color: $color-text-muted; &.is-link:hover { color: $color-primary; } }
-  .el-breadcrumb__separator { margin: 0 8px; color: rgba(180, 150, 120, 0.35); }
+  .el-breadcrumb__separator { margin: 0 8px; color: $color-text-faint; }
 }
-.bc-i { margin-right: 3px; vertical-align: -1px; }
+.bc-i { margin-right: 4px; vertical-align: -1px; font-size: 14px; color: $color-text-muted; }
 </style>

@@ -20,10 +20,11 @@ const cachedViews = computed(() =>
 </script>
 
 <style scoped lang="scss">
-.app-main { flex: 1; padding: 20px; overflow-y: auto; }
+@use '@/styles/variables.scss' as *;
+.app-main { flex: 1; padding: 24px 28px; overflow-y: auto; }
 
-.page-fade-enter-active { transition: opacity 0.2s ease, transform 0.2s ease; }
-.page-fade-leave-active { transition: opacity 0.14s ease, transform 0.14s ease; }
-.page-fade-enter-from  { opacity: 0; transform: translateY(5px); }
-.page-fade-leave-to    { opacity: 0; transform: translateY(-3px); }
+.page-fade-enter-active { transition: opacity 0.28s $ease-out, transform 0.28s $ease-out; }
+.page-fade-leave-active { transition: opacity 0.16s $ease-out, transform 0.16s $ease-out; }
+.page-fade-enter-from  { opacity: 0; transform: translateY(8px); }
+.page-fade-leave-to    { opacity: 0; transform: translateY(-4px); }
 </style>

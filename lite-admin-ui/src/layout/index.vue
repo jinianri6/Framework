@@ -28,11 +28,15 @@ const appStore = useAppStore()
   flex: 1;
   display: flex; flex-direction: column;
   overflow: hidden;
-  margin-left: $sideBarWidth + 20px; // 230 + 10gap + 10gap
+  margin-left: $sideBarWidth + 16px;
   transition: margin-left $transition-smooth;
 }
 
 .app-layout:not(.sidebar-open) .main-wrap {
-  margin-left: $hideSideBarWidth + 20px; // 68 + 20
+  margin-left: $hideSideBarWidth + 16px;
+}
+
+@media (max-width: 768px) {
+  .main-wrap { margin-left: 0 !important; }
 }
 </style>

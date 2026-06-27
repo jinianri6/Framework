@@ -1,56 +1,87 @@
 // ============================================================
-// LiteAdmin — Warm Glass Design System ("Golden Hour")
-// Palette: toasted amber + terracotta + warm ivory
+// LiteAdmin — "Ember & Obsidian" Design System
+// Dark obsidian sidebar · luminous pearl content · ember accents
 // ============================================================
 
 // === Core Palette ===
-$color-bg-deep:       #faf7f2;   // warm parchment — the page backdrop
-$color-bg-mid:        #f3efe8;   // slightly deeper warm
-$color-bg-elevated:   #fffcf7;   // elevated card surface — barely warm white
+$color-bg-deep:       #f6f5f2;   // pearl parchment — the page backdrop (cool-warm)
+$color-bg-mid:        #efede8;   // slightly deeper neutral
+$color-bg-elevated:   #ffffff;   // elevated card surface — clean white
 
-// Glass — light-toned transparency over warm backdrop
-$color-glass-bg:      rgba(255, 252, 245, 0.65);
-$color-glass-border:  rgba(180, 160, 130, 0.18);
-$color-glass-hover:   rgba(255, 252, 245, 0.85);
+// Obsidian — the dark sidebar surface
+$obsidian-900:        #16140f;   // deepest — sidebar bg
+$obsidian-800:        #1f1c16;   // sidebar elevated
+$obsidian-700:        #2a261d;   // hover state
+$obsidian-600:        #3a3528;   // divider on dark
+$obsidian-line:       rgba(255, 240, 210, 0.07);
 
-// Accent — toasted terracotta
-$color-primary:       #c7623e;   // warm burnt terracotta
-$color-primary-glow:  rgba(199, 98, 62, 0.2);
-$color-amber:         #e8923b;   // golden amber highlight
-$color-rose:          #d4726a;   // dusty rose (danger / warm deletions)
-$color-teal:          #3b8877;   // muted teal (success / contrast)
+// Glass — light tonal transparency over pearl backdrop
+$color-glass-bg:      rgba(255, 255, 255, 0.72);
+$color-glass-border:  rgba(60, 50, 35, 0.10);
+$color-glass-hover:   rgba(255, 255, 255, 0.92);
 
-// Text on warm
-$color-text:          #2c2318;
-$color-text-secondary:#7a7061;
-$color-text-muted:    #b5a895;
+// Accent — ember (signature)
+$color-primary:       #ea580c;   // ember orange — the signature
+$color-primary-soft:  #fb923c;   // light ember
+$color-primary-deep:  #c2410c;   // deep ember
+$color-primary-glow:  rgba(234, 88, 12, 0.22);
+
+// Supporting cast
+$color-amber:         #f59e0b;   // golden amber highlight
+$color-gold:          #d4a574;   // muted gold for dark surfaces
+$color-rose:          #e11d48;   // crimson — danger
+$color-teal:          #0d9488;   // deep teal — success
+$color-violet:        #7c3aed;   // accent violet (sparingly)
+$color-ink:           #1c1917;   // near-black ink for text
+
+// Text on light
+$color-text:          #1c1917;   // primary — stone-900
+$color-text-secondary:#57534e;   // secondary — stone-600
+$color-text-muted:    #a8a29e;   // muted — stone-400
+$color-text-faint:    #d6d3d1;   // faint — stone-300
+
+// Text on obsidian (dark)
+$color-dark-text:       rgba(255, 248, 230, 0.92);
+$color-dark-text-soft:  rgba(255, 240, 210, 0.62);
+$color-dark-text-mute:  rgba(255, 230, 195, 0.38);
 
 // === Layout ===
-$sideBarWidth:         230px;
-$hideSideBarWidth:     68px;
-$navbarHeight:         52px;
-$tagsViewHeight:       38px;
+$sideBarWidth:         240px;
+$hideSideBarWidth:     72px;
+$navbarHeight:         60px;
+$tagsViewHeight:       42px;
 
 // === Typography ===
-$font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+$font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, sans-serif;
+$font-body:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
   'PingFang SC', 'Microsoft YaHei', sans-serif;
-$font-size-base: 13.5px;
-$font-size-sm:   12px;
-$font-size-lg:   15px;
-$font-size-xl:   18px;
-$font-size-xxl:  24px;
+$font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+$font-family:  $font-body;
 
-// === Glass (light glass = higher white opacity) ===
-$glass-blur:           18px;
-$glass-blur-light:     10px;
-$glass-radius:         14px;
-$glass-radius-sm:      8px;
+$font-size-base: 14px;
+$font-size-sm:   12.5px;
+$font-size-lg:   16px;
+$font-size-xl:   20px;
+$font-size-xxl:  28px;
+
+// === Glass ===
+$glass-blur:           20px;
+$glass-blur-light:     12px;
+$glass-radius:         16px;
+$glass-radius-sm:      10px;
+$glass-radius-xs:      7px;
 
 // === Transitions ===
-$transition-fast:   0.15s cubic-bezier(0.4, 0, 0.2, 1);
-$transition-smooth: 0.3s  cubic-bezier(0.4, 0, 0.2, 1);
-$transition-spring: 0.4s  cubic-bezier(0.34, 1.56, 0.64, 1);
+$ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$transition-fast:   0.16s $ease-out;
+$transition-smooth: 0.32s $ease-out;
+$transition-spring: 0.42s $ease-spring;
 
-// === Soft shadow ===
-$shadow-card:     0 1px 4px rgba(80, 50, 30, 0.06);
-$shadow-elevated: 0 4px 20px rgba(80, 50, 30, 0.08);
+// === Shadows — layered & soft ===
+$shadow-xs:    0 1px 2px rgba(28, 25, 23, 0.04);
+$shadow-card:  0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+$shadow-soft:  0 4px 16px rgba(28, 25, 23, 0.06), 0 1px 3px rgba(28, 25, 23, 0.04);
+$shadow-elevated: 0 12px 40px rgba(28, 25, 23, 0.10), 0 4px 12px rgba(28, 25, 23, 0.06);
+$shadow-ember: 0 8px 28px rgba(234, 88, 12, 0.28);
+$shadow-dark:  0 20px 60px rgba(0, 0, 0, 0.45);

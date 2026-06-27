@@ -1,8 +1,13 @@
 <template>
   <aside class="sidebar" :class="{ collapsed: !isOpen }">
+    <!-- ambient ember glow -->
+    <div class="side-glow"></div>
+
     <div class="sidebar-brand" @click="$router.push('/')">
-      <span class="brand-mark">LA</span>
-      <span class="brand-text" :class="{ hide: !isOpen }">LiteAdmin</span>
+      <span class="brand-mark">L</span>
+      <transition name="brand-fade">
+        <span v-show="isOpen" class="brand-text">LiteAdmin</span>
+      </transition>
     </div>
 
     <el-scrollbar class="sidebar-scroll">
@@ -11,8 +16,8 @@
         :collapse="!isOpen"
         :collapse-transition="false"
         background-color="transparent"
-        text-color="rgba(80,60,40,0.5)"
-        active-text-color="#5c3820"
+        text-color="rgba(255, 240, 210, 0.55)"
+        active-text-color="#fb923c"
         class="sidebar-menu"
       >
         <sidebar-item
@@ -23,6 +28,16 @@
         />
       </el-menu>
     </el-scrollbar>
+
+    <div class="sidebar-foot" v-show="isOpen">
+      <div class="foot-card">
+        <div class="foot-dot"></div>
+        <div class="foot-text">
+          <span class="foot-title">系统运行中</span>
+          <span class="foot-sub">v1.0 · Ember</span>
+        </div>
+      </div>
+    </div>
 
     <div class="sidebar-toggle" @click="appStore.toggleSidebar()">
       <el-icon :size="16"><Fold v-if="isOpen" /><Expand v-else /></el-icon>
@@ -51,112 +66,142 @@ const activeMenu = computed(() => route.path)
 <style scoped lang="scss">
 @use '@/styles/variables.scss' as *;
 
-// Floating glass sidebar — overlay mode
+// Floating obsidian sidebar
 .sidebar {
   position: fixed;
-  left: 10px; top: 10px; bottom: 10px;
+  left: 12px; top: 12px; bottom: 12px;
   width: $sideBarWidth;
   z-index: 110;
   display: flex; flex-direction: column;
+  overflow: hidden;
 
-  // Strong warm glass
-  background: rgba(255, 251, 245, 0.78);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(200, 180, 150, 0.22);
-  border-radius: 16px;
-  box-shadow:
-    0 8px 40px rgba(100, 70, 40, 0.12),
-    0 2px 8px  rgba(100, 70, 40, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: $obsidian-900;
+  border: 1px solid $obsidian-line;
+  border-radius: 18px;
+  box-shadow: $shadow-dark;
 
   transition: width $transition-smooth, border-radius $transition-smooth;
-  transform: translateX(0);
-  transition: transform $transition-smooth, width $transition-smooth;
 
-  &.collapsed {
-    width: $hideSideBarWidth;
-    border-radius: 14px;
-  }
+  &.collapsed { width: $hideSideBarWidth; }
+}
+
+/* ember glow bleeding from top */
+.side-glow {
+  position: absolute; top: -40%; left: -20%; width: 140%; height: 60%;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(234,88,12,0.22) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 /* === Brand === */
 .sidebar-brand {
-  display: flex; align-items: center; gap: 10px;
-  height: 52px; padding: 0 18px;
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 12px;
+  height: 64px; padding: 0 20px;
   cursor: pointer; overflow: hidden;
-  border-bottom: 1px solid rgba(190, 170, 140, 0.12);
+  border-bottom: 1px solid $obsidian-line;
   flex-shrink: 0;
 }
 
 .brand-mark {
   flex-shrink: 0;
-  width: 28px; height: 28px;
+  width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700; letter-spacing: -0.5px;
+  font-family: $font-display; font-weight: 800; font-size: 17px;
   color: #fff;
   background: linear-gradient(135deg, $color-amber, $color-primary);
-  border-radius: 8px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(234,88,12,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
 }
 
 .brand-text {
-  font-size: 15px; font-weight: 600;
-  color: $color-text; letter-spacing: 0.3px;
-  white-space: nowrap; opacity: 1; transition: opacity 0.15s;
-  &.hide { opacity: 0; }
+  font-family: $font-display; font-weight: 600; font-size: 17px;
+  color: $color-dark-text; letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 
+.brand-fade-enter-active, .brand-fade-leave-active { transition: opacity 0.2s; }
+.brand-fade-enter-from, .brand-fade-leave-to { opacity: 0; }
+
 /* === Menu === */
-.sidebar-scroll { flex: 1; overflow: hidden; }
+.sidebar-scroll { flex: 1; overflow: hidden; position: relative; z-index: 1; }
 
 .sidebar-menu {
-  border: none; padding: 8px;
+  border: none; padding: 10px;
 
   :deep(.el-menu-item),
   :deep(.el-sub-menu__title) {
-    height: 42px; line-height: 42px;
-    margin: 2px 6px; padding: 0 14px !important;
-    border-radius: 8px;
-    font-size: $font-size-base;
-    color: rgba(80, 55, 35, 0.5);
+    height: 44px; line-height: 44px;
+    margin: 3px 0; padding: 0 14px !important;
+    border-radius: 10px;
+    font-size: $font-size-base; font-weight: 500;
+    color: $color-dark-text-soft;
     transition: all $transition-fast;
 
     &:hover {
-      background: rgba(199, 98, 62, 0.06);
-      color: rgba(80, 55, 35, 0.8) !important;
+      background: $obsidian-700;
+      color: $color-dark-text !important;
     }
   }
 
   :deep(.el-menu-item.is-active) {
-    background: rgba(199, 98, 62, 0.1);
-    color: #5c3820 !important;
+    background: linear-gradient(135deg, rgba(234,88,12,0.18), rgba(234,88,12,0.06));
+    color: $color-primary-soft !important;
+    box-shadow: inset 0 0 0 1px rgba(234,88,12,0.22);
 
     &::before {
       content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-      width: 3px; height: 18px;
+      width: 3px; height: 20px;
       background: linear-gradient(180deg, $color-amber, $color-primary);
-      border-radius: 0 2px 2px 0;
+      border-radius: 0 3px 3px 0;
+      box-shadow: 0 0 10px $color-primary;
     }
   }
 
   :deep(.el-sub-menu .el-menu) { background: transparent; }
-  :deep(.el-icon) { font-size: 18px; }
+  :deep(.el-sub-menu.is-active > .el-sub-menu__title) { color: $color-primary-soft !important; }
+  :deep(.el-icon) { font-size: 18px; color: inherit; }
 }
+
+/* === Footer status card === */
+.sidebar-foot {
+  position: relative; z-index: 1;
+  padding: 12px;
+  flex-shrink: 0;
+}
+.foot-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  background: $obsidian-800;
+  border: 1px solid $obsidian-line;
+  border-radius: 12px;
+}
+.foot-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399, 0 0 0 4px rgba(52,211,153,0.12);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 10px #34d399, 0 0 0 4px rgba(52,211,153,0.12); }
+  50%     { box-shadow: 0 0 14px #34d399, 0 0 0 7px rgba(52,211,153,0.05); }
+}
+.foot-text { display: flex; flex-direction: column; gap: 1px; }
+.foot-title { font-size: 12.5px; font-weight: 600; color: $color-dark-text; }
+.foot-sub { font-size: 11px; color: $color-dark-text-mute; font-family: $font-mono; }
 
 /* === Toggle === */
 .sidebar-toggle {
+  position: relative; z-index: 1;
   display: flex; align-items: center; justify-content: center;
-  height: 38px; flex-shrink: 0;
-  border-top: 1px solid rgba(190, 170, 140, 0.12);
-  color: $color-text-muted; cursor: pointer;
-  transition: color $transition-fast;
-  &:hover { color: $color-primary; }
+  height: 42px; flex-shrink: 0;
+  border-top: 1px solid $obsidian-line;
+  color: $color-dark-text-mute; cursor: pointer;
+  transition: color $transition-fast, background $transition-fast;
+  &:hover { color: $color-primary-soft; background: $obsidian-800; }
 }
 
 /* === Mobile backdrop === */
-.sidebar-backdrop {
-  display: none;
-}
+.sidebar-backdrop { display: none; }
 
 @media (max-width: 768px) {
   .sidebar {
@@ -164,12 +209,11 @@ const activeMenu = computed(() => route.path)
     transform: translateX(-100%);
     &:not(.collapsed) { transform: translateX(0); }
   }
-
   .sidebar-backdrop {
     display: block;
     position: fixed; inset: 0; z-index: -1;
-    background: rgba(0,0,0,0.25);
-    backdrop-filter: blur(2px);
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(3px);
   }
 }
 </style>

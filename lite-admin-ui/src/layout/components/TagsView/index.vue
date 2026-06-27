@@ -14,9 +14,9 @@
 
     <ul v-show="ctx.visible" class="ctx-menu"
       :style="{ left: ctx.left + 'px', top: ctx.top + 'px' }">
-      <li @click="closeCurrent">关闭当前</li>
-      <li @click="closeOthers">关闭其他</li>
-      <li @click="closeAll">关闭所有</li>
+      <li @click="closeCurrent"><el-icon><Close /></el-icon>关闭当前</li>
+      <li @click="closeOthers"><el-icon><CircleClose /></el-icon>关闭其他</li>
+      <li @click="closeAll"><el-icon><Delete /></el-icon>关闭所有</li>
     </ul>
   </div>
 </template>
@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Close } from '@element-plus/icons-vue'
+import { Close, CircleClose, Delete } from '@element-plus/icons-vue'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import type { TagView } from '@/store/modules/tagsView'
 
@@ -55,59 +55,65 @@ document.addEventListener('click', closeMenu)
 
 .tags-view {
   height: $tagsViewHeight;
-  background: rgba(255, 252, 245, 0.4);
+  background: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur($glass-blur-light);
   -webkit-backdrop-filter: blur($glass-blur-light);
-  border-bottom: 1px solid rgba(190, 170, 140, 0.12);
+  border-bottom: 1px solid #f0efec;
 }
 
 .tags-scroll {
   display: flex; align-items: center; height: 100%;
-  padding: 0 10px; gap: 3px;
+  padding: 0 16px; gap: 6px;
   overflow-x: auto; overflow-y: hidden;
   &::-webkit-scrollbar { height: 0; }
 }
 
 .tags-item {
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 27px; padding: 0 10px;
-  font-size: 12px; color: $color-text-muted;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 12px;
+  font-size: 12.5px; font-weight: 500; color: $color-text-muted;
+  background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px; text-decoration: none; cursor: pointer;
+  border-radius: 8px; text-decoration: none; cursor: pointer;
   transition: all $transition-fast;
 
-  &:hover { color: $color-text-secondary; background: rgba(199, 98, 62, 0.04); }
+  &:hover { color: $color-text-secondary; background: $color-bg-mid; }
 
   &.active {
     color: $color-primary;
-    background: rgba(199, 98, 62, 0.08);
-    border-color: rgba(199, 98, 62, 0.18);
-    .tags-dot { background: $color-primary; }
+    background: rgba(234, 88, 12, 0.08);
+    border-color: rgba(234, 88, 12, 0.2);
+    .tags-dot { background: $color-primary; box-shadow: 0 0 6px $color-primary; }
   }
 }
 
 .tags-dot {
-  width: 5px; height: 5px; border-radius: 50%;
-  background: $color-text-muted; transition: all $transition-fast;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: $color-text-faint; transition: all $transition-fast;
 }
 
 .tags-close {
   display: flex; align-items: center; justify-content: center;
-  width: 15px; height: 15px; border-radius: 50%;
-  &:hover { background: rgba(199, 98, 62, 0.12); color: $color-primary; }
+  width: 16px; height: 16px; border-radius: 50%; margin-left: 2px;
+  transition: all $transition-fast;
+  &:hover { background: rgba(234, 88, 12, 0.18); color: $color-primary; }
 }
 
 .ctx-menu {
   position: fixed; z-index: 3000;
-  min-width: 110px; padding: 5px 0;
-  background: rgba(255, 252, 245, 0.92);
+  min-width: 130px; padding: 5px;
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur($glass-blur);
-  border: 1px solid rgba(190, 170, 140, 0.18);
-  border-radius: 8px; list-style: none;
+  border: 1px solid $color-glass-border;
+  border-radius: $glass-radius-sm; list-style: none;
+  box-shadow: $shadow-soft;
 
   li {
-    padding: 6px 16px; font-size: 13px; color: $color-text-secondary; cursor: pointer;
-    &:hover { background: rgba(199, 98, 62, 0.06); color: $color-primary; }
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; font-size: 13px; color: $color-text-secondary; cursor: pointer;
+    border-radius: $glass-radius-xs;
+    .el-icon { font-size: 14px; color: $color-text-muted; }
+    &:hover { background: rgba(234, 88, 12, 0.08); color: $color-primary; .el-icon { color: $color-primary; } }
   }
 }
 </style>
