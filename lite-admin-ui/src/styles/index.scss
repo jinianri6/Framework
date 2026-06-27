@@ -1,0 +1,144 @@
+@import './variables.scss';
+
+/* ============================================================
+   Global Reset + Warm Glass Foundation
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  height: 100%;
+  font-size: $font-size-base;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  height: 100%;
+  font-family: $font-family;
+  font-size: $font-size-base;
+  line-height: 1.55;
+  color: $color-text;
+  background: $color-bg-deep;
+}
+
+#app { height: 100%; }
+
+/* ============================================================
+   Scrollbar — warm beige thumb
+   ============================================================ */
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(160, 140, 110, 0.25);
+  border-radius: 3px;
+  &:hover { background: rgba(160, 140, 110, 0.45); }
+}
+
+/* ============================================================
+   NProgress — warm amber bar
+   ============================================================ */
+
+#nprogress .bar {
+  background: linear-gradient(90deg, $color-amber, $color-primary) !important;
+  height: 2px !important;
+}
+#nprogress .peg {
+  box-shadow: 0 0 12px $color-amber, 0 0 6px $color-amber !important;
+}
+
+/* ============================================================
+   Element Plus — Warm Overrides
+   ============================================================ */
+
+.el-button--primary {
+  --el-button-bg-color: #{$color-primary};
+  --el-button-border-color: #{$color-primary};
+  --el-button-hover-bg-color: #{darken(#c7623e, 6%)};
+  --el-button-hover-border-color: #{darken(#c7623e, 6%)};
+  --el-button-active-bg-color: #{darken(#c7623e, 10%)};
+  border-radius: $glass-radius-sm;
+  font-weight: 500;
+}
+
+.el-button { border-radius: $glass-radius-sm; }
+
+/* Warm inputs */
+.el-input__wrapper {
+  background: rgba(255, 252, 245, 0.7) !important;
+  border: 1px solid rgba(180, 150, 120, 0.3) !important;
+  border-radius: $glass-radius-sm !important;
+  box-shadow: none !important;
+  transition: all $transition-fast;
+
+  &:hover { border-color: rgba(180, 150, 120, 0.5) !important; }
+
+  &.is-focus, &:focus-within {
+    border-color: $color-primary !important;
+    box-shadow: 0 0 0 3px rgba(199, 98, 62, 0.12) !important;
+  }
+}
+
+.el-select .el-input__wrapper {
+  background: rgba(255, 252, 245, 0.7) !important;
+}
+
+/* Pagination */
+.el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: rgba(255, 252, 245, 0.7);
+  --el-pagination-text-color: #{$color-text-secondary};
+  --el-pagination-hover-color: #{$color-primary};
+
+  button {
+    background: rgba(255, 252, 245, 0.7) !important;
+    border: 1px solid rgba(180, 150, 120, 0.25) !important;
+    color: $color-text-secondary !important;
+    &:hover { color: $color-primary !important; border-color: $color-primary !important; }
+  }
+}
+
+/* Table */
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(240, 225, 200, 0.3);
+  --el-table-row-hover-bg-color: rgba(240, 225, 200, 0.25);
+  --el-table-border-color: rgba(180, 150, 120, 0.15);
+  --el-table-text-color: #{$color-text};
+  --el-table-header-text-color: #{$color-text-secondary};
+
+  th.el-table__cell {
+    border-bottom: 1px solid rgba(180, 150, 120, 0.2);
+  }
+}
+
+/* Dialog */
+.el-dialog {
+  --el-dialog-bg-color: #{$color-bg-elevated};
+  --el-dialog-border-radius: #{$glass-radius};
+  border: 1px solid $color-glass-border;
+  backdrop-filter: blur($glass-blur);
+  .el-dialog__header { border-bottom: 1px solid rgba(180, 150, 120, 0.12); }
+}
+
+/* Dropdown */
+.el-dropdown-menu {
+  background: rgba(255, 252, 245, 0.92) !important;
+  backdrop-filter: blur($glass-blur);
+  border: 1px solid rgba(180, 150, 120, 0.18) !important;
+  border-radius: $glass-radius-sm !important;
+
+  .el-dropdown-menu__item {
+    color: $color-text-secondary;
+    &:hover { background: rgba(199, 98, 62, 0.06) !important; color: $color-primary; }
+  }
+}
+
+/* Tooltip */
+.el-popper.is-dark {
+  background: rgba(50, 35, 20, 0.9) !important;
+  backdrop-filter: blur($glass-blur);
+  border: 1px solid rgba(180, 150, 120, 0.12) !important;
+}
