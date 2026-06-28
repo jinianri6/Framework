@@ -1,7 +1,9 @@
 package com.lite.controller.system;
 
+import com.lite.common.annotation.Log;
 import com.lite.common.core.BaseController;
 import com.lite.common.core.domain.R;
+import com.lite.common.enums.BusinessType;
 import com.lite.system.domain.SysMenu;
 import com.lite.system.domain.vo.TreeSelectVO;
 import com.lite.system.service.ISysMenuService;
@@ -56,6 +58,7 @@ public class SysMenuController extends BaseController {
      * 新增菜单
      */
     @PostMapping
+    @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PreAuthorize("@ss.hasPermi('system:menu:add')")
     public R<Void> add(@Validated @RequestBody SysMenu menu) {
         menuService.insertMenu(menu);
@@ -66,6 +69,7 @@ public class SysMenuController extends BaseController {
      * 修改菜单
      */
     @PutMapping
+    @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PreAuthorize("@ss.hasPermi('system:menu:edit')")
     public R<Void> edit(@Validated @RequestBody SysMenu menu) {
         menuService.updateMenu(menu);
@@ -76,6 +80,7 @@ public class SysMenuController extends BaseController {
      * 删除菜单
      */
     @DeleteMapping("/{menuId}")
+    @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @PreAuthorize("@ss.hasPermi('system:menu:remove')")
     public R<Void> remove(@PathVariable Long menuId) {
         menuService.deleteMenuById(menuId);

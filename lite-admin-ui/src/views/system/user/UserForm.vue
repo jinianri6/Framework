@@ -35,15 +35,12 @@
       </el-form-item>
       <el-form-item label="性别">
         <el-radio-group v-model="form.sex">
-          <el-radio value="0">男</el-radio>
-          <el-radio value="1">女</el-radio>
-          <el-radio value="2">未知</el-radio>
+          <el-radio v-for="d in sexOptions" :key="d.dictValue" :value="d.dictValue">{{ d.dictLabel }}</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="状态">
         <el-radio-group v-model="form.status">
-          <el-radio value="0">正常</el-radio>
-          <el-radio value="1">停用</el-radio>
+          <el-radio v-for="d in statusOptions" :key="d.dictValue" :value="d.dictValue">{{ d.dictLabel }}</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="角色">
@@ -65,6 +62,10 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getUser, addUser, updateUser, getDeptTree, getRoleOptions } from '@/api/system'
 import type { SysDept, SysRole } from '@/api/system/user'
+import { useDict } from '@/composables/useDict'
+
+const sexOptions = useDict('sys_user_sex')
+const statusOptions = useDict('sys_normal_disable')
 
 const emit = defineEmits<{ (e: 'submit'): void }>()
 
@@ -138,6 +139,8 @@ async function handleSubmit() {
   try {
     const payload = { ...form }
     if (isEdit.value) {
+      // 编辑时不发送 password 字段（空密码不更新，避免触发后端长度校验）
+      delete (payload as any).password
       await updateUser({ userId: editId.value, ...payload } as never)
       ElMessage.success('修改成功')
     } else {

@@ -48,8 +48,7 @@
           </el-form-item>
           <el-form-item label="状态">
             <el-select v-model="query.status" placeholder="全部" clearable style="width:110px">
-              <el-option label="正常" value="0" />
-              <el-option label="停用" value="1" />
+              <el-option v-for="d in statusOptions" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
             </el-select>
           </el-form-item>
           <el-form-item>
@@ -153,8 +152,11 @@ import type { ElTree } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
 import { listUser, deleteUser, changeUserStatus, getDeptTree } from '@/api/system'
 import type { UserInfo, SysDept } from '@/api/system/user'
+import { useDict } from '@/composables/useDict'
 import UserForm from './UserForm.vue'
 import ResetPwd from './ResetPwd.vue'
+
+const statusOptions = useDict('sys_normal_disable')
 
 const userStore = useUserStore()
 const treeRef = ref<InstanceType<typeof ElTree>>()

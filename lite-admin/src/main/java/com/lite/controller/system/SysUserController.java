@@ -1,8 +1,10 @@
 package com.lite.controller.system;
 
+import com.lite.common.annotation.Log;
 import com.lite.common.core.BaseController;
 import com.lite.common.core.domain.R;
 import com.lite.common.core.domain.TableDataInfo;
+import com.lite.common.enums.BusinessType;
 import com.lite.system.domain.SysRole;
 import com.lite.system.domain.SysUser;
 import com.lite.system.domain.vo.AuthRoleVO;
@@ -53,6 +55,7 @@ public class SysUserController extends BaseController {
      * 新增用户
      */
     @PostMapping
+    @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PreAuthorize("@ss.hasPermi('system:user:add')")
     public R<Void> add(@Validated @RequestBody SysUser user) {
         userService.insertUser(user);
@@ -63,6 +66,7 @@ public class SysUserController extends BaseController {
      * 修改用户
      */
     @PutMapping
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
     public R<Void> edit(@Validated @RequestBody SysUser user) {
         userService.updateUser(user);
@@ -73,6 +77,7 @@ public class SysUserController extends BaseController {
      * 删除用户
      */
     @DeleteMapping("/{userIds}")
+    @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @PreAuthorize("@ss.hasPermi('system:user:remove')")
     public R<Void> remove(@PathVariable Long[] userIds) {
         userService.deleteUserByIds(userIds);
@@ -83,6 +88,7 @@ public class SysUserController extends BaseController {
      * 重置密码
      */
     @PutMapping("/resetPwd")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PreAuthorize("@ss.hasPermi('system:user:resetPwd')")
     public R<Void> resetPwd(@RequestBody SysUser user) {
         userService.resetPwd(user);
@@ -93,6 +99,7 @@ public class SysUserController extends BaseController {
      * 修改用户状态
      */
     @PutMapping("/changeStatus")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
     public R<Void> changeStatus(@RequestBody SysUser user) {
         userService.changeStatus(user);

@@ -54,6 +54,21 @@ const staticRoutes: RouteRecordRaw[] = [
       },
     ],
   },
+  // 字典数据页面：不在侧边栏显示，从字典类型页跳转进入
+  {
+    path: '/system/dict/data',
+    name: 'DictData',
+    component: Layout,
+    meta: { title: '字典数据', hidden: true },
+    children: [
+      {
+        path: '',
+        name: 'DictDataIndex',
+        component: () => import('@/views/system/dict/data/index.vue'),
+        meta: { title: '字典数据', icon: 'dict' },
+      },
+    ],
+  },
 ]
 
 const router = createRouter({

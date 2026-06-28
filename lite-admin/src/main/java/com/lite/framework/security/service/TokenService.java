@@ -5,6 +5,7 @@ import com.lite.framework.utils.JwtUtils;
 import com.lite.framework.web.domain.LoginUser;
 import com.lite.system.domain.SysUser;
 import com.lite.system.mapper.SysMenuMapper;
+import com.lite.system.mapper.SysUserMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,13 +26,16 @@ public class TokenService {
 
     private final JwtUtils jwtUtils;
     private final SysMenuMapper menuMapper;
+    private final SysUserMapper userMapper;
     private final long expiration;
 
     public TokenService(JwtUtils jwtUtils,
                         SysMenuMapper menuMapper,
+                        SysUserMapper userMapper,
                         @Value("${jwt.expiration}") long expiration) {
         this.jwtUtils = jwtUtils;
         this.menuMapper = menuMapper;
+        this.userMapper = userMapper;
         this.expiration = expiration;
     }
 
@@ -66,11 +70,12 @@ public class TokenService {
             }
 
             Long userId = claims.get("userId", Long.class);
-            String userName = claims.get("userName", String.class);
 
-            SysUser user = new SysUser();
-            user.setUserId(userId);
-            user.setUserName(userName);
+            // 从 DB 查询完整用户信息（含 deptName，JOIN sys_dept）
+            SysUser user = userMapper.selectUserWithRolesById(userId);
+            if (user == null) {
+                return null;
+            }
 
             // 从 DB 实时加载权限（权限变更立即生效）
             Set<String> perms = new HashSet<>(menuMapper.selectMenuPermsByUserId(userId));

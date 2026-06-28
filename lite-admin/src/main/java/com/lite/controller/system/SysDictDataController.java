@@ -1,8 +1,10 @@
 package com.lite.controller.system;
 
+import com.lite.common.annotation.Log;
 import com.lite.common.core.BaseController;
 import com.lite.common.core.domain.R;
 import com.lite.common.core.domain.TableDataInfo;
+import com.lite.common.enums.BusinessType;
 import com.lite.system.domain.SysDictData;
 import com.lite.system.service.ISysDictDataService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -46,6 +48,7 @@ public class SysDictDataController extends BaseController {
 
     /** 新增 */
     @PostMapping
+    @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
     public R<Void> add(@Validated @RequestBody SysDictData dictData) {
         dictDataService.insertDictData(dictData);
@@ -54,6 +57,7 @@ public class SysDictDataController extends BaseController {
 
     /** 修改 */
     @PutMapping
+    @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
     public R<Void> edit(@Validated @RequestBody SysDictData dictData) {
         dictDataService.updateDictData(dictData);
@@ -62,6 +66,7 @@ public class SysDictDataController extends BaseController {
 
     /** 删除 */
     @DeleteMapping("/{dictCodes}")
+    @Log(title = "字典数据", businessType = BusinessType.DELETE)
     @PreAuthorize("@ss.hasPermi('system:dict:remove')")
     public R<Void> remove(@PathVariable Long[] dictCodes) {
         dictDataService.deleteDictDataByIds(dictCodes);

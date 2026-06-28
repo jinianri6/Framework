@@ -43,9 +43,7 @@
               </el-form-item>
               <el-form-item label="性别">
                 <el-radio-group v-model="infoForm.sex">
-                  <el-radio value="0">男</el-radio>
-                  <el-radio value="1">女</el-radio>
-                  <el-radio value="2">未知</el-radio>
+                  <el-radio v-for="d in sexOptions" :key="d.dictValue" :value="d.dictValue">{{ d.dictLabel }}</el-radio>
                 </el-radio-group>
               </el-form-item>
               <el-form-item>
@@ -84,6 +82,9 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/modules/user'
 import { updateUser } from '@/api/system'
+import { useDict } from '@/composables/useDict'
+
+const sexOptions = useDict('sys_user_sex')
 
 const router = useRouter()
 const userStore = useUserStore()

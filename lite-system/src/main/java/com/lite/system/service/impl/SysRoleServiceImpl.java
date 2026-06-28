@@ -51,6 +51,28 @@ public class SysRoleServiceImpl implements ISysRoleService {
     }
 
     @Override
+    public List<Long> selectMenuIdsByRoleId(Long roleId) {
+        return menuMapper.selectMenuIdsByRoleId(roleId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void assignRoleMenu(Long roleId, Long[] menuIds) {
+        if (roleId == null) {
+            throw new ServiceException("角色ID不能为空");
+        }
+        // 先删旧关联，再插新关联
+        roleMenuMapper.deleteByRoleId(roleId);
+        if (menuIds != null && menuIds.length > 0) {
+            List<SysRoleMenu> list = new ArrayList<>();
+            for (Long menuId : menuIds) {
+                list.add(new SysRoleMenu(roleId, menuId));
+            }
+            roleMenuMapper.batchRoleMenu(list);
+        }
+    }
+
+    @Override
     public List<SysRole> selectRolesByUserId(Long userId) {
         return roleMapper.selectRolesByUserId(userId);
     }

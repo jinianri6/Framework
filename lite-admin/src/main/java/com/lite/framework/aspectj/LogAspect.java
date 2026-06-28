@@ -5,6 +5,7 @@ import com.lite.common.annotation.Log;
 import com.lite.framework.security.SecurityUtils;
 import com.lite.framework.web.domain.LoginUser;
 import com.lite.system.domain.SysOperLog;
+import com.lite.system.domain.SysUser;
 import com.lite.system.service.ISysOperLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,6 +16,8 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.lang.reflect.Method;
@@ -66,7 +69,6 @@ public class LogAspect {
             throw e;
         } finally {
             try {
-                long costTime = System.currentTimeMillis() - startTime;
                 SysOperLog operLog = new SysOperLog();
                 operLog.setTitle(controllerLog.title());
                 operLog.setBusinessType(controllerLog.businessType().code());
@@ -79,17 +81,26 @@ public class LogAspect {
                 LoginUser loginUser = SecurityUtils.getLoginUser();
                 if (loginUser != null) {
                     operLog.setOperName(loginUser.getUsername());
-                    // deptName 可从 user 扩展字段取，暂留空
+                    SysUser user = loginUser.getUser();
+                    if (user != null) {
+                        operLog.setDeptName(user.getDeptName());
+                    }
                 }
 
                 // 方法信息
                 MethodSignature signature = (MethodSignature) point.getSignature();
                 Method method = signature.getMethod();
                 operLog.setMethod(method.getDeclaringClass().getName() + "." + method.getName());
-                operLog.setRequestMethod(getRequestMethod(point));
 
-                // 请求 URL
-                operLog.setOperUrl(getRequestUrl(point));
+                // 请求信息（从 RequestContextHolder 获取，而非方法参数）
+                HttpServletRequest request = getHttpServletRequest();
+                if (request != null) {
+                    operLog.setRequestMethod(request.getMethod());
+                    String query = request.getQueryString();
+                    operLog.setOperUrl(request.getRequestURI() + (query != null ? "?" + query : ""));
+                    operLog.setOperIp(getIpAddr(request));
+                    operLog.setOperLocation(getIpLocation(operLog.getOperIp()));
+                }
 
                 // 请求参数（过滤 + 脱敏）
                 if (controllerLog.isSaveRequestData()) {
@@ -167,33 +178,49 @@ public class LogAspect {
         }
     }
 
-    private String getRequestMethod(ProceedingJoinPoint point) {
+    /** 从 RequestContextHolder 获取 HttpServletRequest（不依赖方法参数） */
+    private HttpServletRequest getHttpServletRequest() {
         try {
-            Object[] args = point.getArgs();
-            if (args != null) {
-                for (Object arg : args) {
-                    if (arg instanceof HttpServletRequest request) {
-                        return request.getMethod();
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
-        return "";
+            ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            return attrs != null ? attrs.getRequest() : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
-    private String getRequestUrl(ProceedingJoinPoint point) {
-        try {
-            Object[] args = point.getArgs();
-            if (args != null) {
-                for (Object arg : args) {
-                    if (arg instanceof HttpServletRequest request) {
-                        String query = request.getQueryString();
-                        return request.getRequestURI() + (query != null ? "?" + query : "");
-                    }
-                }
-            }
-        } catch (Exception ignored) {}
-        return "";
+    /** 获取客户端真实 IP（穿透代理） */
+    private String getIpAddr(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("X-Real-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("WL-Proxy-Client-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+        // X-Forwarded-For 可能包含多个 IP，取第一个
+        if (ip != null && ip.contains(",")) {
+            ip = ip.split(",")[0].trim();
+        }
+        // IPv6 本地地址转可读形式
+        if ("0:0:0:0:0:0:0:1".equals(ip)) {
+            ip = "127.0.0.1";
+        }
+        return ip != null ? ip : "";
+    }
+
+    /** 简单的 IP 归属判断（生产环境可替换为 IP 库查询） */
+    private String getIpLocation(String ip) {
+        if (ip == null || ip.isEmpty()) return "";
+        if ("127.0.0.1".equals(ip) || ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172.")) {
+            return "内网IP";
+        }
+        return "未知";
     }
 
     private String truncate(String str, int maxLen) {

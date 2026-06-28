@@ -1,6 +1,8 @@
 package com.lite.controller.system;
 
+import com.lite.common.annotation.Log;
 import com.lite.common.core.domain.R;
+import com.lite.common.enums.BusinessType;
 import com.lite.system.domain.SysDept;
 import com.lite.system.service.ISysDeptService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +24,13 @@ public class SysDeptController {
         this.deptService = deptService;
     }
 
+    /** 部门列表（扁平结构，前端构建树） */
+    @GetMapping("/list")
+    @PreAuthorize("@ss.hasPermi('system:dept:list')")
+    public R<List<SysDept>> list(SysDept dept) {
+        return R.ok(deptService.selectDeptList(dept));
+    }
+
     /** 部门树 */
     @GetMapping("/tree")
     @PreAuthorize("@ss.hasPermi('system:dept:list')")
@@ -39,6 +48,7 @@ public class SysDeptController {
 
     /** 新增部门 */
     @PostMapping
+    @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PreAuthorize("@ss.hasPermi('system:dept:add')")
     public R<Void> add(@Validated @RequestBody SysDept dept) {
         deptService.insertDept(dept);
@@ -47,6 +57,7 @@ public class SysDeptController {
 
     /** 修改部门 */
     @PutMapping
+    @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PreAuthorize("@ss.hasPermi('system:dept:edit')")
     public R<Void> edit(@Validated @RequestBody SysDept dept) {
         deptService.updateDept(dept);
@@ -55,6 +66,7 @@ public class SysDeptController {
 
     /** 删除部门 */
     @DeleteMapping("/{deptId}")
+    @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @PreAuthorize("@ss.hasPermi('system:dept:remove')")
     public R<Void> remove(@PathVariable Long deptId) {
         deptService.deleteDeptById(deptId);

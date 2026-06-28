@@ -56,19 +56,18 @@ export const usePermissionStore = defineStore('permission', () => {
     const menuList = res.data
     const dynamicRoutes: RouteRecordRaw[] = []
 
-    if (!menuList || menuList.length === 0) {
-      console.warn('getRouters 返回空——请检查 sys_menu 表是否有种子数据')
-    }
 
     for (const menu of menuList) {
       if (menu.hidden) continue
       const route = toRouteRecord(menu)
       if (route) {
+        // 一级路由挂到 Layout 下
         dynamicRoutes.push({
           path: route.path,
           component: Layout,
+          // 子路由 path 已是绝对路径（如 '/operlog'），直接用作 redirect 即可
           redirect: (route.children && route.children.length > 0)
-            ? route.path + '/' + (route.children[0] as RouteRecordRaw).path
+            ? (route.children[0] as RouteRecordRaw).path
             : undefined,
           name: route.name,
           meta: route.meta,
@@ -79,17 +78,17 @@ export const usePermissionStore = defineStore('permission', () => {
 
     dynamicRoutes.forEach((r) => router.addRoute(r))
 
+    // Dashboard 路由已由 router/index.ts 的 staticRoutes 注册（Layout + dashboard/index.vue），
+    // 这里仅构造一个用于侧边栏菜单展示的虚拟节点，不再调用 router.addRoute 注入，
+    // 否则会因 name 相同覆盖 staticRoutes 中带实际页面组件的 Dashboard 路由，导致首页空白。
     const dashboardRoute = {
       path: '/dashboard',
-      name: 'Dashboard',
-      component: Layout,
+      name: 'DashboardMenu',
       meta: { title: '首页', icon: 'Odometer' },
     } as unknown as RouteRecordRaw
-    router.addRoute(dashboardRoute)
     addRoutes.value = [dashboardRoute, ...dynamicRoutes]
     routes.value = constantRoutes.concat(addRoutes.value)
 
-    console.log('动态路由已加载：', dynamicRoutes.map(r => r.path))
   }
 
   function resetRoutes() {

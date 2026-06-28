@@ -284,17 +284,26 @@ VALUES
 (404, '部门删除', 400, 4, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:dept:remove',   '#',        'admin', NOW(), '', ''),
 
 -- ===== 字典管理（菜单+按钮）=====
-(500, '字典管理', 1,   5, 'dict',     'system/dict/index',     NULL, '0', '1', 'C', '0', '0', 'system:dict:list',     'dict',     'admin', NOW(), '', '字典管理菜单'),
+(500, '字典管理', 1,   5, 'dict',     'system/dict/type/index', NULL, '0', '1', 'C', '0', '0', 'system:dict:list',     'dict',     'admin', NOW(), '', '字典管理菜单'),
 (501, '字典查询', 500, 1, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:dict:query',    '#',        'admin', NOW(), '', ''),
 (502, '字典新增', 500, 2, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:dict:add',      '#',        'admin', NOW(), '', ''),
 (503, '字典修改', 500, 3, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:dict:edit',     '#',        'admin', NOW(), '', ''),
 (504, '字典删除', 500, 4, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:dict:remove',   '#',        'admin', NOW(), '', ''),
 
+-- ===== 系统监控（目录）=====
+(700, '系统监控', 0,   2, 'monitor',  NULL,                    NULL, '0', '0', 'M', '0', '0', NULL,                   'monitor',  'admin', NOW(), '', '系统监控目录'),
+
 -- ===== 操作日志（菜单+按钮）=====
-(600, '操作日志', 1,   6, 'log',      'system/log/index',      NULL, '0', '1', 'C', '0', '0', 'system:operlog:list',  'log',      'admin', NOW(), '', '操作日志菜单'),
+(600, '操作日志', 700, 1, 'operlog',  'monitor/operlog/index',  NULL, '0', '1', 'C', '0', '0', 'system:operlog:list',  'log',      'admin', NOW(), '', '操作日志菜单'),
 (601, '日志查询', 600, 1, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:operlog:query', '#',        'admin', NOW(), '', ''),
 (602, '日志删除', 600, 2, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:operlog:remove','#',        'admin', NOW(), '', ''),
-(603, '日志导出', 600, 3, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:operlog:export','#',        'admin', NOW(), '', '');
+(603, '日志导出', 600, 3, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:operlog:export','#',        'admin', NOW(), '', ''),
+
+-- ===== 登录日志（菜单+按钮）=====
+(800, '登录日志', 700, 2, 'logininfor','monitor/logininfor/index', NULL, '0', '1', 'C', '0', '0', 'system:logininfor:list', 'logininfor', 'admin', NOW(), '', '登录日志菜单'),
+(801, '日志查询', 800, 1, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:logininfor:query', '#',        'admin', NOW(), '', ''),
+(802, '日志删除', 800, 2, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:logininfor:remove','#',        'admin', NOW(), '', ''),
+(803, '日志导出', 800, 3, '',          NULL,                    NULL, '0', '0', 'F', '0', '0', 'system:logininfor:export','#',        'admin', NOW(), '', '');
 
 -- ----------------------------
 -- 用户-角色关联
@@ -313,7 +322,8 @@ SELECT 1, menu_id FROM sys_menu;
 INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`, `remark`) VALUES
 (1, '系统开关',     'sys_normal_disable', '0', 'admin', NOW(), '', '通用状态：正常/停用'),
 (2, '用户性别',     'sys_user_sex',       '0', 'admin', NOW(), '', '性别：男/女/未知'),
-(3, '菜单类型',     'sys_menu_type',      '0', 'admin', NOW(), '', '菜单类型：目录/菜单/按钮');
+(3, '菜单类型',     'sys_menu_type',      '0', 'admin', NOW(), '', '菜单类型：目录/菜单/按钮'),
+(4, '系统状态',     'sys_common_status',  '0', 'admin', NOW(), '', '系统状态：成功/失败');
 
 -- ----------------------------
 -- 字典数据
@@ -329,6 +339,10 @@ INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value
 (12, 3, '未知', '2', 'sys_user_sex', '', '', 'N', '0', 'admin', NOW(), '', ''),
 
 -- sys_menu_type
-(20, 1, '目录', 'M', 'sys_menu_type', '', '', 'N', '0', 'admin', NOW(), '', ''),
-(21, 2, '菜单', 'C', 'sys_menu_type', '', '', 'N', '0', 'admin', NOW(), '', ''),
-(22, 3, '按钮', 'F', 'sys_menu_type', '', '', 'N', '0', 'admin', NOW(), '', '');
+(20, 1, '目录', 'M', 'sys_menu_type', '', 'primary', 'N', '0', 'admin', NOW(), '', ''),
+(21, 2, '菜单', 'C', 'sys_menu_type', '', 'success', 'N', '0', 'admin', NOW(), '', ''),
+(22, 3, '按钮', 'F', 'sys_menu_type', '', 'warning', 'N', '0', 'admin', NOW(), '', ''),
+
+-- sys_common_status
+(30, 1, '成功', '0', 'sys_common_status', '', 'success', 'Y', '0', 'admin', NOW(), '', ''),
+(31, 2, '失败', '1', 'sys_common_status', '', 'danger',  'N', '0', 'admin', NOW(), '', '');

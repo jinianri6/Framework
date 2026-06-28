@@ -17,6 +17,12 @@ public interface ISysRoleService {
     /** 查询所有正常角色（用于用户分配角色弹窗） */
     List<SysRole> selectRoleAll();
 
+    /** 查询角色已分配的菜单 ID 列表（用于分配权限回显） */
+    List<Long> selectMenuIdsByRoleId(Long roleId);
+
+    /** 分配角色菜单权限（仅更新菜单关联，不动角色本身） */
+    void assignRoleMenu(Long roleId, Long[] menuIds);
+
     /** 根据用户ID查询角色列表 */
     List<SysRole> selectRolesByUserId(Long userId);
 

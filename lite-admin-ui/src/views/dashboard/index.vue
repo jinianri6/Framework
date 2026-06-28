@@ -4,8 +4,8 @@
     <header class="dash-hero">
       <div class="hero-left">
         <p class="hero-kicker">{{ now }}</p>
-        <h1 class="hero-title">{{ g }}，<span class="hero-name">{{ userStore.name || 'Admin' }}</span></h1>
-        <p class="hero-sub">LiteAdmin Ember Console 运行正常 · 今日有 6 个模块待你查阅</p>
+        <h1 class="hero-title">{{ greeting }}，<span class="hero-name">{{ userStore.name || 'Admin' }}</span></h1>
+        <p class="hero-sub">欢迎使用 LiteAdmin 管理控制台</p>
       </div>
       <div class="hero-right">
         <div class="hero-stamp">
@@ -21,86 +21,41 @@
       <article v-for="(c, i) in cards" :key="c.label" class="stat-card" :style="{ '--a': c.color, '--ai': i }">
         <div class="stat-top">
           <div class="stat-icon"><el-icon :size="20"><component :is="c.icon" /></el-icon></div>
-          <span class="stat-trend" :class="c.trendDir">
-            <el-icon :size="11"><CaretTop v-if="c.trendDir === 'up'" /><CaretBottom v-else /></el-icon>
-            {{ c.trend }}
-          </span>
         </div>
         <div class="stat-body">
-          <span class="stat-value">{{ c.value }}</span>
+          <span class="stat-value">{{ loading ? '—' : c.value }}</span>
           <span class="stat-label">{{ c.label }}</span>
         </div>
-        <!-- mini sparkline -->
-        <svg class="stat-spark" viewBox="0 0 100 28" preserveAspectRatio="none">
-          <polyline :points="c.spark" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
       </article>
     </section>
 
-    <!-- Two-column: modules + tech stack -->
-    <section class="two-col">
-      <!-- Modules -->
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 class="panel-title">核心模块</h2>
-            <p class="panel-sub">RBAC 权限体系的六大支柱</p>
-          </div>
-          <span class="panel-tag">6 MODULES</span>
-        </div>
-        <div class="module-list">
-          <div v-for="m in modules" :key="m.label" class="module-item" :style="{ '--a': m.color }">
-            <div class="module-ico"><el-icon :size="18"><component :is="m.icon" /></el-icon></div>
-            <div class="module-main">
-              <span class="module-label">{{ m.label }}</span>
-              <span class="module-desc">{{ m.desc }}</span>
-            </div>
-            <div class="module-spark">
-              <span class="bar" v-for="(h, idx) in m.bars" :key="idx" :style="{ height: h + '%' }"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tech stack -->
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 class="panel-title">技术栈</h2>
-            <p class="panel-sub">驱动本系统的工程基座</p>
-          </div>
-          <span class="panel-tag">STACK</span>
-        </div>
-        <div class="stack-list">
-          <div v-for="s in stack" :key="s.label" class="stack-item">
-            <div class="stack-top">
-              <span class="stack-label">{{ s.label }}</span>
-              <span class="stack-pct">{{ s.pct }}%</span>
-            </div>
-            <div class="stack-track">
-              <div class="stack-fill" :style="{ width: s.pct + '%', '--a': s.color }"></div>
-            </div>
-            <span class="stack-val">{{ s.value }}</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom: activity log -->
+    <!-- Recent operations -->
     <section class="panel activity-panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">系统活动</h2>
-          <p class="panel-sub">最近的关键操作与事件流</p>
+          <h2 class="panel-title">最近操作</h2>
+          <p class="panel-sub">系统近期关键操作记录</p>
         </div>
         <span class="panel-tag live"><span class="live-dot"></span>LIVE</span>
       </div>
-      <div class="timeline">
+      <div v-if="loading" class="timeline-loading">
+        <el-icon class="is-loading" :size="24"><Loading /></el-icon>
+        <span>加载中...</span>
+      </div>
+      <div v-else-if="timeline.length === 0" class="timeline-empty">
+        暂无操作记录
+      </div>
+      <div v-else class="timeline">
         <div v-for="(t, i) in timeline" :key="i" class="tl-item" :style="{ '--a': t.color }">
           <div class="tl-node"></div>
           <div class="tl-body">
-            <span class="tl-text">{{ t.text }}</span>
-            <span class="tl-time">{{ t.time }}</span>
+            <span class="tl-text">
+              <span class="tl-user">{{ t.operName || '未知' }}</span>
+              对 <span class="tl-module">{{ t.title || '未知模块' }}</span>
+              执行了 <span class="tl-action">{{ t.action }}</span> 操作
+              <el-tag v-if="t.status === 1" size="small" type="danger" effect="plain">失败</el-tag>
+            </span>
+            <span class="tl-time">{{ t.operTime }}</span>
           </div>
         </div>
       </div>
@@ -110,59 +65,108 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import {
-  User, Setting, Menu, DataBoard, Timer, Key,
-  CaretTop, CaretBottom,
-} from '@element-plus/icons-vue'
+import { User, Setting, Menu, DataBoard, Loading } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/modules/user'
+import { listUser } from '@/api/system'
+import { listRole } from '@/api/system/role'
+import { listMenu } from '@/api/system/menu'
+import { listDept } from '@/api/system/dept'
+import { listOperLog, BUSINESS_TYPE_MAP } from '@/api/system/log'
+import type { SysOperLog } from '@/api/system/log'
 
 const userStore = useUserStore()
 const now = ref('')
-let t: number
+const loading = ref(true)
+let timer: number
+
 onMounted(() => {
-  const f = () => {
-    const d = new Date()
-    now.value = d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })
-      + ' · ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
-  }
-  f(); t = window.setInterval(f, 30000)
+  updateTime()
+  timer = window.setInterval(updateTime, 30000)
+  loadDashboard()
 })
-onUnmounted(() => clearInterval(t))
+onUnmounted(() => clearInterval(timer))
 
-const g = computed(() => { const h = new Date().getHours(); if (h < 12) return '早上好'; if (h < 18) return '下午好'; return '晚上好' })
+function updateTime() {
+  const d = new Date()
+  now.value = d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })
+    + ' · ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+}
 
-const cards = [
-  { icon: User, label: '用户总数', value: '1,284', trend: '12.4%', trendDir: 'up', color: '#ea580c', spark: '0,20 14,16 28,18 42,10 56,12 70,6 84,8 100,2' },
-  { icon: Setting, label: '角色数量', value: '36', trend: '3.1%', trendDir: 'up', color: '#f59e0b', spark: '0,18 14,14 28,16 42,12 56,8 70,10 84,6 100,4' },
-  { icon: Menu, label: '菜单节点', value: '128', trend: '8.7%', trendDir: 'up', color: '#0d9488', spark: '0,22 14,18 28,14 42,16 56,10 70,8 84,4 100,6' },
-  { icon: DataBoard, label: '部门组织', value: '24', trend: '1.2%', trendDir: 'down', color: '#7c3aed', spark: '0,8 14,12 28,10 42,14 56,16 70,12 84,18 100,20' },
-]
+const greeting = computed(() => {
+  const h = new Date().getHours()
+  if (h < 12) return '早上好'
+  if (h < 18) return '下午好'
+  return '晚上好'
+})
 
-const modules = [
-  { icon: User, label: '用户管理', desc: '账号 · 资料 · 状态', color: '#ea580c', bars: [40, 65, 50, 80, 60, 90, 70] },
-  { icon: Setting, label: '角色权限', desc: 'RBAC 动态授权', color: '#f59e0b', bars: [55, 45, 70, 60, 85, 50, 75] },
-  { icon: Menu, label: '菜单路由', desc: '前端动态加载', color: '#0d9488', bars: [30, 50, 65, 45, 70, 80, 60] },
-  { icon: DataBoard, label: '部门管理', desc: '树形组织结构', color: '#7c3aed', bars: [60, 70, 55, 75, 65, 50, 80] },
-  { icon: Key, label: '数据字典', desc: '字典驱动渲染', color: '#d4a574', bars: [45, 60, 40, 70, 55, 85, 65] },
-  { icon: Timer, label: '操作审计', desc: 'AOP 自动记录', color: '#e11d48', bars: [50, 55, 75, 60, 45, 70, 90] },
-]
+// === 统计卡片 ===
+const cards = ref([
+  { icon: User, label: '用户总数', value: 0, color: '#ea580c' },
+  { icon: Setting, label: '角色数量', value: 0, color: '#f59e0b' },
+  { icon: Menu, label: '菜单节点', value: 0, color: '#0d9488' },
+  { icon: DataBoard, label: '部门组织', value: 0, color: '#7c3aed' },
+])
 
-const stack = [
-  { label: '后端框架', value: 'Spring Boot 3.3 · MyBatis-Plus 3.5', pct: 100, color: '#ea580c' },
-  { label: '前端技术', value: 'Vue 3.5 · Vite · TypeScript', pct: 96, color: '#f59e0b' },
-  { label: '认证方案', value: 'Spring Security 6 · JWT 无状态', pct: 98, color: '#0d9488' },
-  { label: '数据存储', value: 'MySQL 8.0 · Redis 缓存', pct: 92, color: '#7c3aed' },
-  { label: '运行环境', value: 'JDK 17 · Node 20+', pct: 94, color: '#d4a574' },
-]
+// === 最近操作时间线 ===
+const timeline = ref<{
+  operName: string; title: string; action: string
+  status: number; operTime: string; color: string
+}[]>([])
 
-const timeline = [
-  { text: '管理员 admin 登录系统', time: '刚刚', color: '#34d399' },
-  { text: '新增角色「运营主管」并分配 12 项权限', time: '8 分钟前', color: '#ea580c' },
-  { text: '更新菜单「系统监控」路由配置', time: '23 分钟前', color: '#f59e0b' },
-  { text: '数据字典「订单状态」新增 2 条记录', time: '1 小时前', color: '#0d9488' },
-  { text: '用户「张三」状态被切换为停用', time: '2 小时前', color: '#e11d48' },
-  { text: '系统完成全量操作日志归档', time: '今天 09:12', color: '#7c3aed' },
-]
+const ACTION_COLORS: Record<number, string> = {
+  1: '#34d399',  // 新增 - green
+  2: '#f59e0b',  // 修改 - amber
+  3: '#e11d48',  // 删除 - red
+  4: '#7c3aed',  // 授权 - purple
+  0: '#6b7280',  // 其它 - gray
+}
+
+function formatTime(dateStr: string): string {
+  if (!dateStr) return ''
+  const d = new Date(dateStr)
+  const now = new Date()
+  const diff = now.getTime() - d.getTime()
+  const min = Math.floor(diff / 60000)
+  if (min < 1) return '刚刚'
+  if (min < 60) return `${min} 分钟前`
+  const hour = Math.floor(min / 60)
+  if (hour < 24) return `${hour} 小时前`
+  return d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
+    + ' ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+}
+
+async function loadDashboard() {
+  loading.value = true
+  try {
+    // 并行请求统计数据 + 最近操作
+    const [userRes, roleRes, menuRes, deptRes, logRes] = await Promise.all([
+      listUser({ pageNum: 1, pageSize: 1 }),
+      listRole({ pageNum: 1, pageSize: 1 }),
+      listMenu(),
+      listDept(),
+      listOperLog({ pageNum: 1, pageSize: 6 }),
+    ])
+
+    cards.value[0].value = userRes.total
+    cards.value[1].value = roleRes.total
+    cards.value[2].value = menuRes.data?.length || 0
+    cards.value[3].value = deptRes.data?.length || 0
+
+    const logs: SysOperLog[] = logRes.rows || []
+    timeline.value = logs.map(log => ({
+      operName: log.operName,
+      title: log.title,
+      action: BUSINESS_TYPE_MAP[log.businessType] || '其它',
+      status: log.status,
+      operTime: formatTime(log.operTime),
+      color: ACTION_COLORS[log.businessType] || '#6b7280',
+    }))
+  } catch {
+    // 静默失败，首页不弹错误
+  } finally {
+    loading.value = false
+  }
+}
 </script>
 
 <style scoped lang="scss">
@@ -248,32 +252,14 @@ const timeline = [
   background: color-mix(in srgb, var(--a) 12%, white);
   color: var(--a);
 }
-.stat-trend {
-  display: inline-flex; align-items: center; gap: 2px;
-  font-size: 12px; font-weight: 600;
-  padding: 3px 8px; border-radius: 20px;
-  &.up   { color: #0d9488; background: rgba(13,148,136,0.1); }
-  &.down { color: #e11d48; background: rgba(225,29,72,0.1); }
-}
-.stat-body { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.stat-body { display: flex; flex-direction: column; gap: 2px; }
 .stat-value {
   font-family: $font-display; font-size: 28px; font-weight: 700;
   color: $color-text; letter-spacing: -0.5px; line-height: 1;
 }
 .stat-label { font-size: 13px; color: $color-text-muted; }
-.stat-spark {
-  width: 100%; height: 28px; color: var(--a);
-  opacity: 0.55;
-  transition: opacity $transition-smooth;
-}
-.stat-card:hover .stat-spark { opacity: 0.9; }
 
-/* === Two column === */
-.two-col {
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px;
-  margin-bottom: 24px;
-}
-
+/* === Panel === */
 .panel {
   background: $color-bg-elevated;
   border: 1px solid #efede8;
@@ -302,49 +288,12 @@ const timeline = [
   animation: pulse 2.4s ease-in-out infinite;
 }
 
-/* module list */
-.module-list { display: flex; flex-direction: column; gap: 4px; }
-.module-item {
-  display: flex; align-items: center; gap: 14px;
-  padding: 12px 12px; border-radius: $glass-radius-sm;
-  transition: background $transition-fast;
-  &:hover { background: $color-bg-mid; }
-}
-.module-ico {
-  display: flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-  background: color-mix(in srgb, var(--a) 12%, white);
-  color: var(--a);
-}
-.module-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-.module-label { font-size: 14px; font-weight: 600; color: $color-text; }
-.module-desc { font-size: 12px; color: $color-text-muted; }
-.module-spark { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
-.module-spark .bar {
-  width: 4px; border-radius: 2px;
-  background: var(--a); opacity: 0.4;
-  transition: opacity $transition-fast;
-}
-.module-item:hover .module-spark .bar { opacity: 0.8; }
-
-/* stack list */
-.stack-list { display: flex; flex-direction: column; gap: 16px; }
-.stack-item { display: flex; flex-direction: column; gap: 6px; }
-.stack-top { display: flex; align-items: center; justify-content: space-between; }
-.stack-label { font-size: 13.5px; font-weight: 600; color: $color-text; }
-.stack-pct { font-family: $font-mono; font-size: 12px; font-weight: 600; color: var(--a, $color-primary); }
-.stack-track {
-  height: 6px; background: $color-bg-mid; border-radius: 3px; overflow: hidden;
-}
-.stack-fill {
-  height: 100%; border-radius: 3px;
-  background: linear-gradient(90deg, var(--a, $color-primary), color-mix(in srgb, var(--a, $color-primary) 60%, #fbbf24));
-  transition: width 0.9s $ease-out;
-}
-.stack-val { font-size: 12px; color: $color-text-muted; }
-
-/* activity timeline */
+/* timeline */
 .activity-panel { animation: rise 0.5s 0.25s $ease-out both; }
+.timeline-loading, .timeline-empty {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 40px 0; color: $color-text-muted; font-size: 14px;
+}
 .timeline { display: flex; flex-direction: column; gap: 2px; position: relative; }
 .timeline::before {
   content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px;
@@ -361,7 +310,10 @@ const timeline = [
   box-shadow: 0 0 0 3px $color-bg-elevated, 0 0 0 4px color-mix(in srgb, var(--a) 30%, transparent);
 }
 .tl-body { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.tl-text { font-size: 13.5px; color: $color-text; }
+.tl-text { font-size: 13.5px; color: $color-text; line-height: 1.6; }
+.tl-user { font-weight: 600; color: $color-primary; }
+.tl-module { font-weight: 600; }
+.tl-action { font-weight: 600; color: var(--a, $color-text); }
 .tl-time { font-family: $font-mono; font-size: 11.5px; color: $color-text-muted; }
 
 @keyframes rise {
@@ -371,7 +323,6 @@ const timeline = [
 
 @media (max-width: 1024px) {
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .two-col { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .stat-grid { grid-template-columns: 1fr; }
